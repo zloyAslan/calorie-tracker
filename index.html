@@ -951,6 +951,7 @@
         const saved = StorageService.load();
         if (saved && saved.goals && saved.today) {
           saved.google = saved.google || {};
+          if (!saved.google.webAppUrl) saved.google.webAppUrl = 'https://script.google.com/macros/s/AKfycbw39Yj5bpcKxQKfB63G2sGW3yg-NFNp3adIWKaZHt05oPbmOYcPUcDCdhgkqDJqNz80iA/exec';
           if (!saved.google.sheetId) saved.google.sheetId = '1ZYdRkjyXYgQAjF152lWJjfPI5agEEDQn1FM8clBroiA';
           if (!saved.google.tabName || saved.google.tabName === 'Щоденник') saved.google.tabName = 'Лог';
           if (!saved.google.clientId) saved.google.clientId = '1093077123236-8d4r8fusjms5a69v85473lb8p19pjh1b.apps.googleusercontent.com';
@@ -964,6 +965,7 @@
           exercises: DEFAULT_EXERCISES,
           schedule: [1, 3, 5, 0], // Пн, Ср, Пт, Нд
           google: {
+            webAppUrl: 'https://script.google.com/macros/s/AKfycbw39Yj5bpcKxQKfB63G2sGW3yg-NFNp3adIWKaZHt05oPbmOYcPUcDCdhgkqDJqNz80iA/exec',
             sheetId: '1ZYdRkjyXYgQAjF152lWJjfPI5agEEDQn1FM8clBroiA',
             tabName: 'Лог',
             clientId: '1093077123236-8d4r8fusjms5a69v85473lb8p19pjh1b.apps.googleusercontent.com',

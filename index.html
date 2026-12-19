@@ -549,6 +549,14 @@
         <button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="app.calculateKBJU()">Розрахувати</button>
         <div id="calcOutput" class="stat-box hidden" style="margin-top:10px; text-align:left; padding:10px 12px;"></div>
       </div>
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title"><span>🥩🐟 Жирність м'яса та риби (на 100 г сирого)</span></div>
+        <div class="seg" style="margin-bottom:10px;">
+          <button id="fatTabMeat" class="active" onclick="app.setFatGuide('meat')">М'ясо</button>
+          <button id="fatTabFish" onclick="app.setFatGuide('fish')">Риба</button>
+        </div>
+        <div id="fatGuideContent" class="grid-2" style="font-size:12px;gap:10px;"></div>
+      </div>
     </section>
 
     <!-- TAB 4: SETTINGS -->
@@ -601,17 +609,9 @@
       </div>
 
       <div class="card" style="margin-top:12px;">
-        <div class="card-title"><span>📊 Google Sheets API (пряма синхронізація)</span></div>
-        <p class="muted" style="margin:0 0 8px;">Новий день автоматично додається зверху (рядок 2, старі дні зміщуються вниз). Протягом дня той самий рядок оновлюється.</p>
-        <div class="field"><label>Spreadsheet ID</label><input type="text" id="gsSheetId" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"></div>
-        <div class="grid-2" style="margin-top:8px;">
-          <div class="field"><label>Назва аркуша</label><input type="text" id="gsTabName" placeholder="Щоденник"></div>
-          <div class="field"><label>API Key (опц.)</label><input type="password" id="gsApiKey" placeholder="AIza..."></div>
-        </div>
-        <div class="field" style="margin-top:8px;">
-          <label>OAuth Access Token / Client ID</label>
-          <input type="password" id="gsToken" placeholder="ya29... (для запису в таблицю)">
-        </div>
+        <div class="card-title"><span>📊 Google Таблиця (Apps Script — назавжди)</span></div>
+        <p class="muted" style="margin:0 0 8px;">Встав посилання Web App з <b>Розширення → Apps Script</b> один раз. Кожна зміна миттєво оновлює рядок дня (новий день додається зверху в рядок 2).</p>
+        <div class="field"><label>Web App URL</label><input type="url" id="gsWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
         <div class="row" style="margin-top:10px;">
           <button class="btn btn-primary" style="flex:1;" onclick="app.saveGoogleConfig()">Зберегти</button>
           <button class="btn btn-success" style="flex:1;" onclick="app.syncToGoogleSheets(true)">Синхронізувати</button>
@@ -793,6 +793,33 @@
       { id: 'mushrooms', name: 'Гриби (печериці)', factor: 0.55, labelA: 'Сирі (г)', labelB: 'Готові (г)', note: '100 г сирих ≈ 55 г готових' }
     ];
 
+    const FAT_GUIDE_DATA = {
+      meat: {
+        lean: [
+          ['Куряче філе', '±2%'], ['Філе індика', '±2%'], ['Телятина', '±2%'],
+          ['Яловича вирізка', '±3–4%'], ['Кролятина', '±3–4%'], ['Свиняча вирізка', '±4–5%']
+        ],
+        fatty: [
+          ['Перепілка без шкіри', '±6–7%'], ['Свинина (шия/лопатка)', '±8–15%'], ['Куряче стегно б/ш', '±10%'],
+          ['Баранина', '±16%'], ['Язик свинячий', '±16%'], ['Курячі крила зі шк.', '±16%'], ['Перепілка зі шкірою', '±17%']
+        ]
+      },
+      fish: {
+        lean: [
+          ['Мінтай', '0.5–0.9%'], ['Тріска', '0.6–0.8%'], ['Щука', '0.7–1.5%'], ['Хек', '0.8–2.2%'],
+          ['Судак', '1.1–2.0%'], ['Тунець', '1.0–3.0%'], ['Аргентина', '2.0%'], ['Камбала', '1.5–3.0%'],
+          ['Карась', '1.5–3.0%'], ['Тілапія', '1.7–2.5%'], ['Окунь річковий', '0.8–1.2%'], ['Пангасіус', '3.0–5.0%'],
+          ['Окунь морський', '3.3–4.5%'], ['Лящ', '2.0–4.0%']
+        ],
+        fatty: [
+          ['Короп', '5.3–7.1%'], ['Горбуша', '5.0–7.0%'], ['Кета', '5.6–7.5%'], ['Форель', '6.0–10%'],
+          ['Ставрида', '5.0–12%'], ['Дорадо', '8.0–9.0%'], ['Оселедець', '8.0–18%'], ['Сайра', '10–15%'],
+          ['Мойва', '10–14%'], ['Лосось', '12–15%'], ['Скумбрія', '13–20%'], ['Палтус', '15–25%'],
+          ['Масляна риба', '18–30%'], ['Салака', '5.0–8.0%'], ['Сом', '5.0–11%'], ['Сардина', '9.0–15%']
+        ]
+      }
+    };
+
     const DAYS_UA = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
     const STORAGE_KEY = 'kbju_strength_tracker_v2';
 
@@ -840,56 +867,19 @@
       }
 
       static async sync(state) {
-        const cfg = state.google;
-        if (!cfg || !cfg.sheetId || !cfg.token) {
-          return { ok: false, msg: 'Вкажи Spreadsheet ID та OAuth Token у Налаштуваннях.' };
+        const url = state.google && state.google.webAppUrl;
+        if (!url) {
+          return { ok: false, msg: 'Встав Web App URL у Налаштуваннях.' };
         }
-        const tab = encodeURIComponent(cfg.tabName || 'Щоденник');
-        const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${cfg.sheetId}`;
-        const headers = {
-          'Authorization': `Bearer ${cfg.token}`,
-          'Content-Type': 'application/json'
-        };
         const rowValues = this.buildRow(state);
-
         try {
-          // Check row 2 date
-          const getRes = await fetch(`${baseUrl}/values/${tab}!A2:A2`, { headers });
-          if (!getRes.ok) throw new Error(`HTTP ${getRes.status}`);
-          const getData = await getRes.json();
-          const topDate = getData.values && getData.values[0] ? getData.values[0][0] : null;
-
-          if (topDate === state.today.date) {
-            // Update existing top row
-            const putRes = await fetch(`${baseUrl}/values/${tab}!A2:O2?valueInputOption=USER_ENTERED`, {
-              method: 'PUT', headers, body: JSON.stringify({ values: [rowValues] })
-            });
-            if (!putRes.ok) throw new Error(`PUT HTTP ${putRes.status}`);
-            return { ok: true, msg: `Оновлено рядок за ${state.today.date}` };
-          } else {
-            // Insert new blank row at index 1 (row 2), pushing older days down
-            const metaRes = await fetch(`${baseUrl}?fields=sheets.properties`, { headers });
-            const meta = await metaRes.json();
-            const sheetObj = (meta.sheets || []).find(s => s.properties.title === (cfg.tabName || 'Щоденник')) || meta.sheets[0];
-            const sheetNumericId = sheetObj.properties.sheetId;
-
-            await fetch(`${baseUrl}:batchUpdate`, {
-              method: 'POST', headers,
-              body: JSON.stringify({
-                requests: [{
-                  insertDimension: {
-                    range: { sheetId: sheetNumericId, dimension: 'ROWS', startIndex: 1, endIndex: 2 },
-                    inheritFromBefore: false
-                  }
-                }]
-              })
-            });
-            const putRes = await fetch(`${baseUrl}/values/${tab}!A2:O2?valueInputOption=USER_ENTERED`, {
-              method: 'PUT', headers, body: JSON.stringify({ values: [rowValues] })
-            });
-            if (!putRes.ok) throw new Error(`PUT HTTP ${putRes.status}`);
-            return { ok: true, msg: `Новий день ${state.today.date} додано зверху` };
-          }
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ date: state.today.date, tabName: state.google.tabName || 'Лог', row: rowValues })
+          });
+          return { ok: true, msg: `Синхронізовано (${state.today.date})` };
         } catch (err) {
           return { ok: false, msg: `Помилка: ${err.message}` };
         }
@@ -1003,7 +993,7 @@
 
       save(sync = false) {
         StorageService.save(this.state);
-        if (sync && this.state.google.sheetId && this.state.google.token) {
+        if (sync && this.state.google && this.state.google.webAppUrl) {
           this.syncToGoogleSheets(false);
         }
       }
@@ -1396,6 +1386,23 @@
           sel.innerHTML = CONVERSION_ITEMS.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
         }
         this.updateConverter('dry');
+        this.setFatGuide(this.fatGuideTab || 'meat');
+      }
+
+      setFatGuide(tab) {
+        this.fatGuideTab = tab;
+        document.getElementById('fatTabMeat').classList.toggle('active', tab === 'meat');
+        document.getElementById('fatTabFish').classList.toggle('active', tab === 'fish');
+        const data = FAT_GUIDE_DATA[tab];
+        const col = (title, color, rows) => `
+          <div style="background:var(--surface-2);border-radius:10px;padding:8px;">
+            <div style="font-weight:800;color:${color};margin-bottom:6px;">${title}</div>
+            ${rows.map(([n, p]) => `<div style="display:flex;justify-content:space-between;gap:4px;padding:2px 0;border-bottom:1px solid var(--border);"><span>${n}</span><span style="font-weight:700;white-space:nowrap;">${p}</span></div>`).join('')}
+          </div>
+        `;
+        document.getElementById('fatGuideContent').innerHTML =
+          col('🟢 До 5% (нежирне)', 'var(--emerald)', data.lean) +
+          col('🔴 Понад 5%', 'var(--rose)', data.fatty);
       }
 
       updateConverter(dir) {
@@ -1460,10 +1467,7 @@
 
         document.getElementById('newProdCat').innerHTML = this.state.categories.map(c => `<option value="${c.id}">Кат. ${c.id}</option>`).join('');
 
-        document.getElementById('gsSheetId').value = this.state.google.sheetId || '';
-        document.getElementById('gsTabName').value = this.state.google.tabName || 'Щоденник';
-        document.getElementById('gsApiKey').value = this.state.google.apiKey || '';
-        document.getElementById('gsToken').value = this.state.google.token || '';
+        document.getElementById('gsWebAppUrl').value = (this.state.google && this.state.google.webAppUrl) || '';
       }
 
       saveGoals() {
@@ -1509,13 +1513,12 @@
 
       saveGoogleConfig() {
         this.state.google = {
-          sheetId: document.getElementById('gsSheetId').value.trim(),
-          tabName: document.getElementById('gsTabName').value.trim() || 'Щоденник',
-          apiKey: document.getElementById('gsApiKey').value.trim(),
-          token: document.getElementById('gsToken').value.trim()
+          ...(this.state.google || {}),
+          webAppUrl: document.getElementById('gsWebAppUrl').value.trim(),
+          tabName: 'Лог'
         };
         this.save();
-        this.showToast('Налаштування Google Sheets збережено');
+        this.showToast('Web App URL збережено');
       }
 
       async syncToGoogleSheets(manual = false) {

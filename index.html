@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <title>Трекер Калірій</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f172a;
+      --accent-text: #ffffff;
+      --accent-soft: #e2e8f0;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
+      --radius-sm: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1c2636;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #243044;
+      --accent: #38bdf8;
+      --accent-text: #0b0f17;
+      --accent-soft: #1e3a5f;
+      --emerald: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --rose: #fb7185;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --blue: #60a5fa;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    body { padding-bottom: 84px; min-height: 100vh; }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 30;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 680px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--accent); color: var(--accent-text);
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+    .brand-date { font-size: 12px; color: var(--text-muted); margin: 0; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-icon { width: 36px; height: 36px; padding: 0; font-size: 16px; }
+    .btn-primary {
+      background: var(--accent); color: var(--accent-text);
+      border-color: transparent;
+    }
+    .btn-danger {
+      background: var(--rose-bg); color: var(--rose);
+      border-color: transparent;
+    }
+    .btn-success {
+      background: var(--emerald-bg); color: var(--emerald);
+      border-color: transparent;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-block { width: 100%; padding: 12px; font-size: 14px; font-weight: 700; }
+
+    /* Layout */
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted); margin: 0 0 10px 0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .goal-banner {
+      background: var(--accent); color: var(--accent-text);
+      border-radius: var(--radius); padding: 10px 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 12px; font-weight: 700;
+    }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat-box {
+      background: var(--surface-2); border-radius: var(--radius-sm);
+      padding: 9px 8px; text-align: center;
+    }
+    .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .stat-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .stat-sub { font-size: 10px; color: var(--text-muted); font-weight: 500; }
+
+    /* Progress bars */
+    .progress { width: 100%; height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.25s ease; }
+    .progress-fill.done { background: var(--emerald); }
+    .progress-fill.over { background: var(--rose); }
+
+    /* Pills & Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px;
+      font-size: 11px; font-weight: 700;
+      background: var(--surface-2); color: var(--text-muted);
+    }
+    .badge-green { background: var(--emerald-bg); color: var(--emerald); }
+    .badge-red { background: var(--rose-bg); color: var(--rose); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+
+    .cat-pill {
+      width: 28px; height: 28px; border-radius: 8px;
+      color: #fff; font-weight: 800; font-size: 13px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .cat-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .cat-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .cat-row:first-child { padding-top: 0; }
+
+    /* Sub-tabs */
+    .seg {
+      display: flex; background: var(--surface-2); padding: 4px;
+      border-radius: var(--radius-sm); gap: 4px;
+    }
+    .seg button {
+      flex: 1; border: none; background: transparent; color: var(--text-muted);
+      padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .seg button.active {
+      background: var(--surface); color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Inputs */
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 14px; font-weight: 600;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    /* List items */
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .list-item-main { flex: 1; min-width: 0; }
+    .list-item-title { font-size: 14px; font-weight: 700; }
+    .list-item-sub { font-size: 12px; color: var(--text-muted); }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner {
+      max-width: 680px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 6px 4px; border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--accent); background: var(--surface-2); }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed; right: 16px; bottom: 76px; z-index: 35;
+      background: var(--accent); color: var(--accent-text);
+      border: none; border-radius: 16px; padding: 12px 18px;
+      font-size: 14px; font-weight: 800;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .fab:active { transform: scale(0.95); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(2, 6, 23, 0.55); backdrop-filter: blur(3px);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 0;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal {
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border-radius: 22px 22px 0 0;
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 12px;
+      animation: slideUp 0.18s ease-out;
+    }
+    @media (min-width: 540px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal { border-radius: 22px; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+
+    /* Helpers */
+    .hidden { display: none !important; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wrap { flex-wrap: wrap; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .day-chip {
+      padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-muted);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .day-chip.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+    .timer-display { font-size: 32px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+    .toast {
+      position: fixed; left: 50%; top: 72px; transform: translateX(-50%);
+      z-index: 80; background: var(--text); color: var(--bg);
+      padding: 8px 16px; border-radius: 99px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25); pointer-events: none;
+      transition: opacity 0.2s;
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splashScreen" style="position:fixed;inset:0;z-index:999;background:#000000;color:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity 0.4s ease;">
+    <svg width="88" height="88" viewBox="0 0 512 512" aria-hidden="true">
+      <path d="M294 64L124 292h116l-22 156 170-228H272l22-156z" fill="#38bdf8"/>
+    </svg>
+    <div style="font-size:22px;font-weight:800;letter-spacing:0.02em;">Трекер Калірій</div>
+  </div>
+  <script>
+    window.addEventListener('load', () => {
+      const s = document.getElementById('splashScreen');
+      setTimeout(() => { s.style.opacity = '0'; setTimeout(() => s.remove(), 420); }, 700);
+    });
+  </script>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1 class="brand-title">Баланс &amp; Сила</h1>
+          <p class="brand-date" id="headerDate"></p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="syncBadge" class="badge hidden"></span>
+        <button class="btn btn-icon" id="themeBtn" title="Змінити тему">🌙</button>
+        <button class="btn btn-danger btn-sm" id="resetDayBtn" title="Почати новий день">↻ День</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="container">
+
+    <!-- TAB 1: NUTRITION -->
+    <section id="tab-nutrition" class="space-y">
+      <div class="goal-banner">
+        <span>ЦІЛЬ ДНЯ</span>
+        <span id="goalBannerText">~2750 ккал · Б 120 · Ж 82 · В 380 г</span>
+      </div>
+
+      <!-- Summary -->
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title">
+          <span>Зведення за день</span>
+          <span id="overallPctBadge" class="badge badge-green">0%</span>
+        </div>
+        <div class="grid-4">
+          <div class="stat-box">
+            <div class="stat-label">Ккал</div>
+            <div class="stat-val" id="sumKcal">0</div>
+            <div class="stat-sub" id="goalKcalSub">/ 2750</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Білки</div>
+            <div class="stat-val" id="sumProt">0</div>
+            <div class="stat-sub" id="goalProtSub">/ 120 г</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Жири</div>
+            <div class="stat-val" id="sumFat">0</div>
+            <div class="stat-sub" id="goalFatSub">/ 82 г</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Вугл.</div>
+            <div class="stat-val" id="sumCarb">0</div>
+            <div class="stat-sub" id="goalCarbSub">/ 380 г</div>
+          </div>
+        </div>
+        <div class="progress" style="margin-top:10px;">
+          <div id="overallBar" class="progress-fill" style="width:0%"></div>
+        </div>
+
+        <!-- Quick Water, Sleep, Weight -->
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="stat-box" style="text-align:left; padding:8px 10px;">
+            <div class="row-between">
+              <span class="stat-label">💧 Вода</span>
+              <span class="stat-label" id="waterGoalLabel">/ 2500 мл</span>
+            </div>
+            <div class="stat-val" id="waterVal">0 мл</div>
+            <div class="row" style="margin-top:4px;">
+              <button class="btn btn-sm" style="flex:1;padding:3px;" onclick="app.addWater(250)">+250</button>
+              <button class="btn btn-sm" style="flex:1;padding:3px;" onclick="app.addWater(500)">+500</button>
+            </div>
+          </div>
+          <div class="stat-box" style="text-align:left; padding:8px 10px;">
+            <div class="stat-label">😴 Сон (год)</div>
+            <input type="number" step="0.5" min="0" max="24" id="sleepInput" placeholder="8.5" style="margin-top:4px;padding:6px 8px;font-size:13px;" onchange="app.setSleep(this.value)">
+          </div>
+          <div class="stat-box" style="text-align:left; padding:8px 10px;">
+            <div class="stat-label">⚖️ Вага (кг)</div>
+            <input type="number" step="0.1" min="20" max="250" id="weightInput" placeholder="54.0" style="margin-top:4px;padding:6px 8px;font-size:13px;" onchange="app.setWeight(this.value)">
+          </div>
+        </div>
+      </div>
+
+      <!-- Switch Categories / History -->
+      <div class="seg" style="margin-top:12px;">
+        <button id="subTabCats" class="active" onclick="app.setNutritionView('cats')">Категорії (А–Ж)</button>
+        <button id="subTabHist" onclick="app.setNutritionView('hist')">З'їдено (<span id="histCount">0</span>)</button>
+      </div>
+
+      <div id="nutritionCatsView" class="card" style="margin-top:12px;"></div>
+      <div id="nutritionHistView" class="card hidden" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- TAB 2: WORKOUTS -->
+    <section id="tab-workout" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Розклад тренувань</span>
+          <span id="todayWorkoutBadge" class="badge badge-blue"></span>
+        </div>
+        <div class="row wrap" id="scheduleChips"></div>
+      </div>
+
+      <!-- Rest timer -->
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title"><span>⏱ Таймер відпочинку</span></div>
+        <div class="timer-display" id="timerDisplay">01:30</div>
+        <div class="row" style="margin-top:8px; justify-content:center;">
+          <button class="btn btn-sm" onclick="app.setTimer(60)">60 с</button>
+          <button class="btn btn-sm" onclick="app.setTimer(90)">90 с</button>
+          <button class="btn btn-sm" onclick="app.setTimer(120)">2 хв</button>
+          <button class="btn btn-primary btn-sm" id="timerToggleBtn" onclick="app.toggleTimer()">Старт</button>
+          <button class="btn btn-sm" onclick="app.resetTimer()">Скид</button>
+        </div>
+      </div>
+
+      <!-- Log workout -->
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title">
+          <span>Записати вправу</span>
+          <span id="workoutTotalTimeBadge" class="badge badge-green">0 хв</span>
+        </div>
+        <div class="field">
+          <label>Вправа</label>
+          <select id="woExerciseSelect" onchange="app.onExerciseSelect()"></select>
+        </div>
+        <div id="woExerciseTip" class="muted" style="margin-top:6px;"></div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="field">
+            <label>Підходи</label>
+            <input type="number" id="woSets" value="3" min="1">
+          </div>
+          <div class="field">
+            <label>Повторення / с</label>
+            <input type="number" id="woReps" value="10" min="1">
+          </div>
+          <div class="field">
+            <label>Ціль (день)</label>
+            <input type="text" id="woTarget" readonly>
+          </div>
+        </div>
+
+        <div class="seg" style="margin-top:10px;">
+          <button id="durModeMin" class="active" onclick="app.setDurationMode('min')">Тривалість (хв)</button>
+          <button id="durModeRange" onclick="app.setDurationMode('range')">Діапазон (від–до)</button>
+        </div>
+
+        <div id="durMinBox" class="grid-2" style="margin-top:8px;">
+          <div class="field">
+            <label>Години (опц.)</label>
+            <input type="number" id="woDurH" placeholder="0" min="0">
+          </div>
+          <div class="field">
+            <label>Хвилини (опц.)</label>
+            <input type="number" id="woDurM" placeholder="30" min="0">
+          </div>
+        </div>
+        <div id="durRangeBox" class="grid-2 hidden" style="margin-top:8px;">
+          <div class="field">
+            <label>Початок</label>
+            <input type="time" id="woTimeStart" value="17:00">
+          </div>
+          <div class="field">
+            <label>Кінець</label>
+            <input type="time" id="woTimeEnd" value="17:45">
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="app.addWorkoutLog()">+ Записати тренування</button>
+      </div>
+
+      <!-- Today's workout log -->
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title"><span>Виконано сьогодні</span></div>
+        <div id="workoutLogList"></div>
+      </div>
+
+      <!-- Exercise reference -->
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title"><span>Довідник вправ</span></div>
+        <div id="exerciseRefList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONVERTER & CALCULATORS -->
+    <section id="tab-tools" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>⚖️ Конвертер: Сухе / Сире ↔ Готове</span></div>
+        <div class="field">
+          <label>Продукт</label>
+          <select id="convProduct" onchange="app.updateConverter('dry')"></select>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="field">
+            <label id="convLabelA">Сухе / Сире (г)</label>
+            <input type="number" id="convDry" value="100" step="any" oninput="app.updateConverter('dry')">
+          </div>
+          <div class="field">
+            <label id="convLabelB">Варене / Готове (г)</label>
+            <input type="number" id="convCooked" step="any" oninput="app.updateConverter('cooked')">
+          </div>
+        </div>
+        <div id="convResultInfo" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title"><span>🧮 Калькулятор КБЖВ (Mifflin–St Jeor)</span></div>
+        <div class="grid-3">
+          <div class="field"><label>Вік</label><input type="number" id="calcAge" value="15"></div>
+          <div class="field"><label>Зріст (см)</label><input type="number" id="calcHeight" value="175"></div>
+          <div class="field"><label>Вага (кг)</label><input type="number" id="calcWeight" value="54"></div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="field">
+            <label>Активність</label>
+            <select id="calcActivity">
+              <option value="1.2">Мінімальна (1.2)</option>
+              <option value="1.375">Легка 1–3 р/тиж (1.375)</option>
+              <option value="1.55" selected>Середня 3–5 р/тиж (1.55)</option>
+              <option value="1.725">Висока 6–7 р/тиж (1.725)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Ціль</label>
+            <select id="calcGoal">
+              <option value="350" selected>Набір маси (+350 ккал)</option>
+              <option value="0">Підтримання (0)</option>
+              <option value="-350">Схуднення (-350 ккал)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="app.calculateKBJU()">Розрахувати</button>
+        <div id="calcOutput" class="stat-box hidden" style="margin-top:10px; text-align:left; padding:10px 12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>🎯 Денні цілі</span></div>
+        <div class="grid-2">
+          <div class="field"><label>Калорії (ккал)</label><input type="number" id="setKcal"></div>
+          <div class="field"><label>Вода (мл)</label><input type="number" id="setWater"></div>
+          <div class="field"><label>Білки (г)</label><input type="number" id="setProt"></div>
+          <div class="field"><label>Жири (г)</label><input type="number" id="setFat"></div>
+          <div class="field"><label>Вуглеводи (г)</label><input type="number" id="setCarb"></div>
+          <div class="field"><label>Сон ціль (год)</label><input type="number" step="0.5" id="setSleepGoal"></div>
+        </div>
+        <button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="app.saveGoals()">Зберегти цілі</button>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title"><span>➕ Додати свій продукт</span></div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Категорія</label>
+            <select id="newProdCat"></select>
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>Назва продукту</label>
+            <input type="text" id="newProdName" placeholder="Наприклад: Гречка варена">
+          </div>
+        </div>
+        <div class="grid-4" style="margin-top:8px;">
+          <div class="field"><label>Норма</label><input type="number" id="newProdNorm" placeholder="240"></div>
+          <div class="field"><label>Од.</label><select id="newProdUnit"><option value="г">г</option><option value="шт">шт</option><option value="мл">мл</option></select></div>
+          <div class="field"><label>Ккал</label><input type="number" id="newProdKcal" placeholder="790"></div>
+          <div class="field"><label>Білок</label><input type="number" step="0.1" id="newProdProt" placeholder="24"></div>
+        </div>
+        <button class="btn btn-block" style="margin-top:8px;" onclick="app.addCustomProduct()">Додати продукт</button>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title"><span>💪 Додати свою вправу</span></div>
+        <div class="grid-2">
+          <div class="field"><label>Назва</label><input type="text" id="newExName" placeholder="Віджимання на брусах"></div>
+          <div class="field"><label>Ціль (напр. 3×12)</label><input type="text" id="newExTarget" placeholder="3×12"></div>
+        </div>
+        <div class="field" style="margin-top:8px;">
+          <label>Коротка техніка / порада</label>
+          <input type="text" id="newExTip" placeholder="Корпус трохи вперед, лікті прижаті">
+        </div>
+        <button class="btn btn-block" style="margin-top:8px;" onclick="app.addCustomExercise()">Додати вправу</button>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title"><span>📊 Google Sheets API (пряма синхронізація)</span></div>
+        <p class="muted" style="margin:0 0 8px;">Новий день автоматично додається зверху (рядок 2, старі дні зміщуються вниз). Протягом дня той самий рядок оновлюється.</p>
+        <div class="field"><label>Spreadsheet ID</label><input type="text" id="gsSheetId" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"></div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="field"><label>Назва аркуша</label><input type="text" id="gsTabName" placeholder="Щоденник"></div>
+          <div class="field"><label>API Key (опц.)</label><input type="password" id="gsApiKey" placeholder="AIza..."></div>
+        </div>
+        <div class="field" style="margin-top:8px;">
+          <label>OAuth Access Token / Client ID</label>
+          <input type="password" id="gsToken" placeholder="ya29... (для запису в таблицю)">
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="app.saveGoogleConfig()">Зберегти</button>
+          <button class="btn btn-success" style="flex:1;" onclick="app.syncToGoogleSheets(true)">Синхронізувати</button>
+        </div>
+        <div id="gsStatus" class="muted" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title"><span>💾 Резервна копія</span></div>
+        <div class="row">
+          <button class="btn" style="flex:1;" onclick="app.exportJSON()">Експорт JSON</button>
+          <button class="btn" style="flex:1;" onclick="document.getElementById('importFile').click()">Імпорт JSON</button>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="app.importJSON(this)">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Add Button (Nutrition tab) -->
+  <button class="fab" id="fabAddFood" onclick="app.openFoodModal('А')">＋ Їжа</button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="nutrition" onclick="app.switchTab('nutrition')">
+        <span class="ico">🥗</span><span>Харчування</span>
+      </button>
+      <button class="nav-btn" data-tab="workout" onclick="app.switchTab('workout')">
+        <span class="ico">💪</span><span>Тренування</span>
+      </button>
+      <button class="nav-btn" data-tab="tools" onclick="app.switchTab('tools')">
+        <span class="ico">⚖️</span><span>Калькулятор</span>
+      </button>
+      <button class="nav-btn" data-tab="settings" onclick="app.switchTab('settings')">
+        <span class="ico">⚙️</span><span>Налашт.</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Food Modal -->
+  <div id="foodModal" class="modal-backdrop hidden" onclick="if(event.target===this) app.closeFoodModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Додати прийом їжі</h2>
+        <button class="btn btn-icon" onclick="app.closeFoodModal()">✕</button>
+      </div>
+      <div class="field">
+        <label>Категорія</label>
+        <div class="grid-4" id="modalCatBtns"></div>
+      </div>
+      <div class="field">
+        <label>Продукт</label>
+        <select id="modalProdSelect" onchange="app.updateFoodModalPreview()"></select>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Кількість (<span id="modalUnitLabel">г</span>)</label>
+          <input type="number" id="modalAmount" step="any" min="0" placeholder="100" oninput="app.updateFoodModalPreview()">
+        </div>
+        <div class="stat-box" style="display:flex;flex-direction:column;justify-content:center;">
+          <div class="stat-val" id="modalKcalPreview">0 ккал</div>
+          <div class="stat-sub" id="modalPctPreview">0% категорії</div>
+        </div>
+      </div>
+      <div class="row wrap" id="modalQuickAmounts"></div>
+      <button class="btn btn-primary btn-block" onclick="app.saveFoodEntry()">Записати</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // DEFAULT DATA (from «Табличка харчування для мене.jpg» + Workouts + Conv)
+    // =========================================================================
+    const DEFAULT_CATEGORIES = [
+      { id: 'А', name: 'Складні вуглеводи', color: '#2563eb', targetKcal: 800 },
+      { id: 'Б', name: 'Основні білки', color: '#dc2626', targetKcal: 500 },
+      { id: 'В', name: 'Овочі та гриби', color: '#16a34a', targetKcal: 120 },
+      { id: 'Г', name: 'Жири', color: '#ca8a04', targetKcal: 290 },
+      { id: 'Д', name: 'Молочні продукти', color: '#9333ea', targetKcal: 320 },
+      { id: 'Е', name: 'Фрукти', color: '#db2777', targetKcal: 320 },
+      { id: 'Є', name: 'Горіхи та насіння', color: '#475569', targetKcal: 200 },
+      { id: 'Ж', name: 'Вільні калорії / смаколики', color: '#ea580c', targetKcal: 400 }
+    ];
+
+    const DEFAULT_PRODUCTS = [
+      // А
+      { id: 'a1', cat: 'А', name: 'Бобові (сухі)', norm: 250, unit: 'г', kcal: 775, p: 50, f: 4, c: 135 },
+      { id: 'a2', cat: 'А', name: 'Будь-яка крупа (суха)', norm: 240, unit: 'г', kcal: 790, p: 24, f: 8, c: 156 },
+      { id: 'a3', cat: 'А', name: 'Картопля (сира)', norm: 1040, unit: 'г', kcal: 800, p: 20, f: 1, c: 180 },
+      { id: 'a4', cat: 'А', name: 'Кукурудза свіжа', norm: 930, unit: 'г', kcal: 800, p: 31, f: 11, c: 160 },
+      { id: 'a5', cat: 'А', name: 'Лаваш', norm: 330, unit: 'г', kcal: 790, p: 26, f: 4, c: 162 },
+      { id: 'a6', cat: 'А', name: 'Макарони т.с. (сухі)', norm: 230, unit: 'г', kcal: 780, p: 27, f: 4, c: 158 },
+      { id: 'a7', cat: 'А', name: 'Рис нешліфований (сухий)', norm: 240, unit: 'г', kcal: 790, p: 24, f: 6, c: 160 },
+      { id: 'a8', cat: 'А', name: 'Хлібці', norm: 250, unit: 'г', kcal: 790, p: 25, f: 6, c: 155 },
+      { id: 'a9', cat: 'А', name: 'Цільнозернове борошно', norm: 250, unit: 'г', kcal: 790, p: 26, f: 5, c: 158 },
+      { id: 'a10', cat: 'А', name: 'Цільнозерновий хліб', norm: 320, unit: 'г', kcal: 780, p: 25, f: 6, c: 150 },
+      // Б
+      { id: 'b1', cat: 'Б', name: 'Куряче / індиче філе', norm: 455, unit: 'г', kcal: 500, p: 105, f: 9, c: 0 },
+      { id: 'b2', cat: 'Б', name: 'Морепродукти', norm: 500, unit: 'г', kcal: 500, p: 100, f: 6, c: 5 },
+      { id: 'b3', cat: 'Б', name: 'Печінка', norm: 385, unit: 'г', kcal: 500, p: 69, f: 18, c: 12 },
+      { id: 'b4', cat: 'Б', name: 'Риба (від 5% жиру)', norm: 295, unit: 'г', kcal: 500, p: 53, f: 32, c: 0 },
+      { id: 'b5', cat: 'Б', name: 'Риба (до 5% жиру)', norm: 455, unit: 'г', kcal: 500, p: 91, f: 12, c: 0 },
+      { id: 'b6', cat: 'Б', name: 'Телятина', norm: 295, unit: 'г', kcal: 500, p: 59, f: 28, c: 0 },
+      { id: 'b7', cat: 'Б', name: 'Яйця (цілі)', norm: 6, unit: 'шт', kcal: 470, p: 38, f: 32, c: 3 },
+      // В
+      { id: 'v1', cat: 'В', name: 'Гриби', norm: 600, unit: 'г', kcal: 120, p: 21, f: 2, c: 12 },
+      { id: 'v2', cat: 'В', name: 'Овочева суміш', norm: 250, unit: 'г', kcal: 120, p: 6.3, f: 1, c: 22 },
+      { id: 'v3', cat: 'В', name: 'Овочі (квашені, зелень)', norm: 600, unit: 'г', kcal: 120, p: 9, f: 1, c: 22 },
+      // Г
+      { id: 'g1', cat: 'Г', name: 'Авокадо', norm: 180, unit: 'г', kcal: 290, p: 3.6, f: 27, c: 15 },
+      { id: 'g2', cat: 'Г', name: 'Олія (рекомендовано лляна)', norm: 32, unit: 'г', kcal: 288, p: 0, f: 32, c: 0 },
+      { id: 'g3', cat: 'Г', name: 'Гірчиця', norm: 225, unit: 'г', kcal: 145, p: 11, f: 8, c: 10 },
+      { id: 'g4', cat: 'Г', name: 'Кетчуп', norm: 145, unit: 'г', kcal: 145, p: 1.5, f: 0.3, c: 35 },
+      { id: 'g5', cat: 'Г', name: 'Майонез', norm: 46, unit: 'г', kcal: 290, p: 0.5, f: 31, c: 1.5 },
+      { id: 'g6', cat: 'Г', name: 'Оливки', norm: 250, unit: 'г', kcal: 290, p: 2.5, f: 27, c: 15 },
+      // Д
+      { id: 'd1', cat: 'Д', name: 'Кефір 1%', norm: 770, unit: 'г', kcal: 320, p: 23, f: 8, c: 31 },
+      { id: 'd2', cat: 'Д', name: 'Молоко 1%', norm: 795, unit: 'г', kcal: 320, p: 25, f: 8, c: 38 },
+      { id: 'd3', cat: 'Д', name: 'Йогурт несолодкий 1%', norm: 740, unit: 'г', kcal: 320, p: 24, f: 7.5, c: 35 },
+      { id: 'd4', cat: 'Д', name: 'Сир кисломолочний 0,2%', norm: 400, unit: 'г', kcal: 320, p: 72, f: 0.8, c: 8 },
+      { id: 'd5', cat: 'Д', name: 'Сири м’які/тверді/плавлені', norm: 90, unit: 'г', kcal: 315, p: 22, f: 24, c: 2 },
+      { id: 'd6', cat: 'Д', name: 'Сметана 15%', norm: 210, unit: 'г', kcal: 320, p: 6, f: 31, c: 7 },
+      // Е
+      { id: 'e1', cat: 'Е', name: 'Банани, виноград, хурма', norm: 325, unit: 'г', kcal: 310, p: 3.5, f: 1, c: 74 },
+      { id: 'e2', cat: 'Е', name: 'Фрукти та ягоди', norm: 640, unit: 'г', kcal: 320, p: 6.4, f: 2, c: 72 },
+      // Є
+      { id: 'ye1', cat: 'Є', name: 'Горіхи (волоські) / насіння', norm: 30, unit: 'г', kcal: 190, p: 5, f: 18, c: 4 },
+      // Ж
+      { id: 'zh1', cat: 'Ж', name: 'Банани, виноград, хурма', norm: 425, unit: 'г', kcal: 400, p: 4.5, f: 1, c: 96 },
+      { id: 'zh2', cat: 'Ж', name: 'Будь-що (солодощі, снеки, ковбаса)', norm: 80, unit: 'г', kcal: 400, p: 4, f: 22, c: 46 },
+      { id: 'zh3', cat: 'Ж', name: 'Фрукти та ягоди', norm: 800, unit: 'г', kcal: 400, p: 8, f: 2.5, c: 90 }
+    ];
+
+    const DEFAULT_EXERCISES = [
+      { id: 'ex1', name: 'Підтягування на турніку', target: '4×8–10', tip: 'Повна амплітуда, без ривків, лопатки зведені.' },
+      { id: 'ex2', name: 'Віджимання на брусах', target: '4×10–12', tip: 'Корпус трохи вперед, лікті не розводь широко.' },
+      { id: 'ex3', name: 'Віджимання від підлоги', target: '3×15–20', tip: 'Рівна спина, грудьми майже торкайся підлоги.' },
+      { id: 'ex4', name: 'Присідання', target: '4×20', tip: 'Коліна за носки не вивалюються, спина рівна.' },
+      { id: 'ex5', name: 'Прес (скручування / підйом ніг)', target: '3×15–20', tip: 'Видихай на зусиллі, без ривків шиєю.' },
+      { id: 'ex6', name: 'Планка', target: '3×60 с', tip: 'Тіло в одну лінію, таз не провисає.' }
+    ];
+
+    const CONVERSION_ITEMS = [
+      { id: 'rice', name: 'Рис (білий / нешліфований)', factor: 3.0, labelA: 'Сухий (г)', labelB: 'Варений (г)', note: '100 г сухого ≈ 300 г вареного' },
+      { id: 'buckwheat', name: 'Гречка', factor: 2.7, labelA: 'Суха (г)', labelB: 'Варена (г)', note: '100 г сухої ≈ 270 г вареної' },
+      { id: 'oats', name: 'Вівсянка (на воді)', factor: 3.2, labelA: 'Суха (г)', labelB: 'Варена (г)', note: '100 г сухої ≈ 320 г вареної' },
+      { id: 'pasta', name: 'Макарони т.с.', factor: 2.3, labelA: 'Сухі (г)', labelB: 'Варені (г)', note: '100 г сухих ≈ 230 г варених' },
+      { id: 'beans', name: 'Бобові (квасоля / сочевиця)', factor: 2.6, labelA: 'Сухі (г)', labelB: 'Варені (г)', note: '100 г сухих ≈ 260 г варених' },
+      { id: 'potato_boil', name: 'Картопля варена', factor: 0.95, labelA: 'Сира (г)', labelB: 'Варена (г)', note: '100 г сирої ≈ 95 г вареної' },
+      { id: 'potato_bake', name: 'Картопля печена', factor: 0.78, labelA: 'Сира (г)', labelB: 'Печена (г)', note: '100 г сирої ≈ 78 г печеної' },
+      { id: 'chicken', name: 'Куряче / індиче філе', factor: 0.75, labelA: 'Сире (г)', labelB: 'Готове (г)', note: '100 г сирого ≈ 75 г готового' },
+      { id: 'beef', name: 'Телятина / яловичина', factor: 0.72, labelA: 'Сире (г)', labelB: 'Готове (г)', note: '100 г сирого ≈ 72 г готового' },
+      { id: 'fish', name: 'Риба (запечена / варена)', factor: 0.80, labelA: 'Сира (г)', labelB: 'Готова (г)', note: '100 г сирої ≈ 80 г готової' }
+    ];
+
+    const DAYS_UA = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const STORAGE_KEY = 'kbju_strength_tracker_v2';
+
+    // =========================================================================
+    // OOP SERVICES & MODELS
+    // =========================================================================
+    class StorageService {
+      static load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+      static save(data) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+      }
+    }
+
+    class GoogleSheetsService {
+      static buildRow(state) {
+        const totals = NutritionModel.getTotals(state);
+        const woMins = WorkoutModel.getTotalMinutes(state);
+        const woSummary = state.today.workouts.map(w => `${w.name} ${w.sets}x${w.reps}${w.minutes ? ` (${w.minutes}хв)` : ''}`).join('; ');
+        return [
+          state.today.date,
+          Math.round(totals.kcal),
+          Math.round(totals.p * 10) / 10,
+          Math.round(totals.f * 10) / 10,
+          Math.round(totals.c * 10) / 10,
+          state.today.water,
+          state.today.sleep || '',
+          state.today.weight || '',
+          woMins,
+          woSummary,
+          new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
+        ];
+      }
+
+      static async sync(state) {
+        const cfg = state.google;
+        if (!cfg || !cfg.sheetId || !cfg.token) {
+          return { ok: false, msg: 'Вкажи Spreadsheet ID та OAuth Token у Налаштуваннях.' };
+        }
+        const tab = encodeURIComponent(cfg.tabName || 'Щоденник');
+        const baseUrl = `https://sheets.googleapis.com/v4/spreadsheets/${cfg.sheetId}`;
+        const headers = {
+          'Authorization': `Bearer ${cfg.token}`,
+          'Content-Type': 'application/json'
+        };
+        const rowValues = this.buildRow(state);
+
+        try {
+          // Check row 2 date
+          const getRes = await fetch(`${baseUrl}/values/${tab}!A2:A2`, { headers });
+          if (!getRes.ok) throw new Error(`HTTP ${getRes.status}`);
+          const getData = await getRes.json();
+          const topDate = getData.values && getData.values[0] ? getData.values[0][0] : null;
+
+          if (topDate === state.today.date) {
+            // Update existing top row
+            const putRes = await fetch(`${baseUrl}/values/${tab}!A2:K2?valueInputOption=USER_ENTERED`, {
+              method: 'PUT', headers, body: JSON.stringify({ values: [rowValues] })
+            });
+            if (!putRes.ok) throw new Error(`PUT HTTP ${putRes.status}`);
+            return { ok: true, msg: `Оновлено рядок за ${state.today.date}` };
+          } else {
+            // Insert new blank row at index 1 (row 2), pushing older days down
+            const metaRes = await fetch(`${baseUrl}?fields=sheets.properties`, { headers });
+            const meta = await metaRes.json();
+            const sheetObj = (meta.sheets || []).find(s => s.properties.title === (cfg.tabName || 'Щоденник')) || meta.sheets[0];
+            const sheetNumericId = sheetObj.properties.sheetId;
+
+            await fetch(`${baseUrl}:batchUpdate`, {
+              method: 'POST', headers,
+              body: JSON.stringify({
+                requests: [{
+                  insertDimension: {
+                    range: { sheetId: sheetNumericId, dimension: 'ROWS', startIndex: 1, endIndex: 2 },
+                    inheritFromBefore: false
+                  }
+                }]
+              })
+            });
+            const putRes = await fetch(`${baseUrl}/values/${tab}!A2:K2?valueInputOption=USER_ENTERED`, {
+              method: 'PUT', headers, body: JSON.stringify({ values: [rowValues] })
+            });
+            if (!putRes.ok) throw new Error(`PUT HTTP ${putRes.status}`);
+            return { ok: true, msg: `Новий день ${state.today.date} додано зверху` };
+          }
+        } catch (err) {
+          return { ok: false, msg: `Помилка: ${err.message}` };
+        }
+      }
+    }
+
+    class NutritionModel {
+      static getTotals(state) {
+        return state.today.intake.reduce((acc, item) => {
+          acc.kcal += item.kcal; acc.p += item.p; acc.f += item.f; acc.c += item.c;
+          return acc;
+        }, { kcal: 0, p: 0, f: 0, c: 0 });
+      }
+      static getCatProgress(state, catId) {
+        const items = state.today.intake.filter(i => i.cat === catId);
+        const pct = items.reduce((s, i) => s + i.pct, 0);
+        const kcal = items.reduce((s, i) => s + i.kcal, 0);
+        return { pct, kcal };
+      }
+    }
+
+    class WorkoutModel {
+      static getTotalMinutes(state) {
+        return state.today.workouts.reduce((s, w) => s + (Number(w.minutes) || 0), 0);
+      }
+      static calcRangeMinutes(start, end) {
+        if (!start || !end) return 0;
+        const [sh, sm] = start.split(':').map(Number);
+        const [eh, em] = end.split(':').map(Number);
+        let diff = (eh * 60 + em) - (sh * 60 + sm);
+        if (diff < 0) diff += 1440;
+        return diff;
+      }
+    }
+
+    // =========================================================================
+    // MAIN APP CONTROLLER
+    // =========================================================================
+    class App {
+      constructor() {
+        this.state = this.initState();
+        this.activeTab = 'nutrition';
+        this.nutritionView = 'cats';
+        this.modalCat = 'А';
+        this.durationMode = 'min';
+        this.timerSeconds = 90;
+        this.timerInterval = null;
+
+        this.checkNewDay();
+        this.applyTheme();
+        this.bindGlobalEvents();
+        this.renderAll();
+
+        // Check midnight rollover every minute
+        setInterval(() => {
+          if (this.checkNewDay()) {
+            this.showToast('🌙 Новий день! Дані оновлено');
+            this.renderAll();
+          }
+        }, 60000);
+      }
+
+      todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      initState() {
+        const saved = StorageService.load();
+        if (saved && saved.goals && saved.today) {
+          saved.google = saved.google || {};
+          if (!saved.google.sheetId) saved.google.sheetId = '1ZYdRkjyXYgQAjF152lWJjfPI5agEEDQn1FM8clBroiA';
+          if (!saved.google.tabName || saved.google.tabName === 'Щоденник') saved.google.tabName = 'Лог';
+          if (!saved.google.clientId) saved.google.clientId = '1093077123236-8d4r8fusjms5a69v85473lb8p19pjh1b.apps.googleusercontent.com';
+          return saved;
+        }
+        return {
+          theme: 'light',
+          goals: { kcal: 2750, p: 120, f: 82, c: 380, water: 2500, sleep: 8.5 },
+          categories: DEFAULT_CATEGORIES,
+          products: DEFAULT_PRODUCTS,
+          exercises: DEFAULT_EXERCISES,
+          schedule: [1, 3, 5, 0], // Пн, Ср, Пт, Нд
+          google: {
+            sheetId: '1ZYdRkjyXYgQAjF152lWJjfPI5agEEDQn1FM8clBroiA',
+            tabName: 'Лог',
+            clientId: '1093077123236-8d4r8fusjms5a69v85473lb8p19pjh1b.apps.googleusercontent.com',
+            apiKey: '',
+            token: ''
+          },
+          today: {
+            date: this.todayStr(),
+            intake: [],
+            water: 0,
+            sleep: '',
+            weight: '',
+            workouts: []
+          }
+        };
+      }
+
+      checkNewDay() {
+        const now = this.todayStr();
+        if (this.state.today.date !== now) {
+          this.state.today = { date: now, intake: [], water: 0, sleep: '', weight: this.state.today.weight || '', workouts: [] };
+          this.save();
+          return true;
+        }
+        return false;
+      }
+
+      save(sync = false) {
+        StorageService.save(this.state);
+        if (sync && this.state.google.sheetId && this.state.google.token) {
+          this.syncToGoogleSheets(false);
+        }
+      }
+
+      bindGlobalEvents() {
+        document.getElementById('themeBtn').addEventListener('click', () => {
+          this.state.theme = this.state.theme === 'dark' ? 'light' : 'dark';
+          this.applyTheme();
+          this.save();
+        });
+        document.getElementById('resetDayBtn').addEventListener('click', () => {
+          if (confirm('Очистити дані за сьогодні і почати заново?')) {
+            this.state.today = { date: this.todayStr(), intake: [], water: 0, sleep: '', weight: '', workouts: [] };
+            this.save();
+            this.renderAll();
+            this.showToast('Дані за день очищено');
+          }
+        });
+      }
+
+      applyTheme() {
+        document.documentElement.setAttribute('data-theme', this.state.theme);
+        document.getElementById('themeBtn').textContent = this.state.theme === 'dark' ? '☀️' : '🌙';
+      }
+
+      showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      switchTab(tab) {
+        this.activeTab = tab;
+        ['nutrition', 'workout', 'tools', 'settings'].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.getElementById('fabAddFood').classList.toggle('hidden', tab !== 'nutrition');
+      }
+
+      setNutritionView(view) {
+        this.nutritionView = view;
+        document.getElementById('subTabCats').classList.toggle('active', view === 'cats');
+        document.getElementById('subTabHist').classList.toggle('active', view === 'hist');
+        document.getElementById('nutritionCatsView').classList.toggle('hidden', view !== 'cats');
+        document.getElementById('nutritionHistView').classList.toggle('hidden', view !== 'hist');
+      }
+
+      renderAll() {
+        const d = new Date();
+        document.getElementById('headerDate').textContent = d.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
+        this.renderNutrition();
+        this.renderWorkout();
+        this.renderTools();
+        this.renderSettings();
+      }
+
+      renderNutrition() {
+        const g = this.state.goals;
+        const tot = NutritionModel.getTotals(this.state);
+        document.getElementById('goalBannerText').textContent = `~${g.kcal} ккал · Б ${g.p} · Ж ${g.f} · В ${g.c} г`;
+        document.getElementById('sumKcal').textContent = Math.round(tot.kcal);
+        document.getElementById('goalKcalSub').textContent = `/ ${g.kcal}`;
+        document.getElementById('sumProt').textContent = Math.round(tot.p);
+        document.getElementById('goalProtSub').textContent = `/ ${g.p} г`;
+        document.getElementById('sumFat').textContent = Math.round(tot.f);
+        document.getElementById('goalFatSub').textContent = `/ ${g.f} г`;
+        document.getElementById('sumCarb').textContent = Math.round(tot.c);
+        document.getElementById('goalCarbSub').textContent = `/ ${g.c} г`;
+
+        const pct = g.kcal > 0 ? Math.round((tot.kcal / g.kcal) * 100) : 0;
+        const badge = document.getElementById('overallPctBadge');
+        badge.textContent = `${pct}%`;
+        badge.className = `badge ${pct >= 90 && pct <= 115 ? 'badge-green' : pct > 115 ? 'badge-red' : 'badge-blue'}`;
+
+        const bar = document.getElementById('overallBar');
+        bar.style.width = `${Math.min(100, pct)}%`;
+        bar.className = `progress-fill ${pct > 115 ? 'over' : pct >= 95 ? 'done' : ''}`;
+
+        document.getElementById('waterVal').textContent = `${this.state.today.water} мл`;
+        document.getElementById('waterGoalLabel').textContent = `/ ${g.water} мл`;
+        document.getElementById('sleepInput').value = this.state.today.sleep;
+        document.getElementById('weightInput').value = this.state.today.weight;
+        document.getElementById('histCount').textContent = this.state.today.intake.length;
+
+        // Categories list
+        const catsHtml = this.state.categories.map(cat => {
+          const prog = NutritionModel.getCatProgress(this.state, cat.id);
+          const leftPct = Math.max(0, 100 - Math.round(prog.pct));
+          const fillW = Math.min(100, Math.round(prog.pct));
+          return `
+            <div class="cat-row">
+              <div class="cat-pill" style="background:${cat.color}">${cat.id}</div>
+              <div style="flex:1;min-width:0;">
+                <div class="row-between">
+                  <span style="font-weight:700;font-size:14px;">${cat.name}</span>
+                  <span class="badge ${leftPct === 0 ? 'badge-green' : ''}">${Math.round(prog.pct)}% · ~${Math.round(prog.kcal)}/${cat.targetKcal}</span>
+                </div>
+                <div class="progress" style="margin-top:5px;">
+                  <div class="progress-fill ${prog.pct >= 100 ? 'done' : ''}" style="width:${fillW}%;background:${cat.color}"></div>
+                </div>
+              </div>
+              <button class="btn btn-sm" onclick="app.openFoodModal('${cat.id}')">＋</button>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('nutritionCatsView').innerHTML = catsHtml;
+
+        // History list
+        const histEl = document.getElementById('nutritionHistView');
+        if (!this.state.today.intake.length) {
+          histEl.innerHTML = `<div class="muted" style="text-align:center;padding:16px 0;">Поки що нічого не записано. Натисни «＋ Їжа».</div>`;
+        } else {
+          histEl.innerHTML = this.state.today.intake.map((item, idx) => `
+            <div class="list-item">
+              <div class="list-item-main">
+                <div class="list-item-title">[${item.cat}] ${item.name}</div>
+                <div class="list-item-sub">${item.amount} ${item.unit} · ${Math.round(item.kcal)} ккал · Б ${item.p.toFixed(1)} · Ж ${item.f.toFixed(1)} · В ${item.c.toFixed(1)} · ${item.time}</div>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="app.deleteIntake(${idx})">✕</button>
+            </div>
+          `).join('');
+        }
+      }
+
+      addWater(ml) {
+        this.state.today.water = Math.max(0, (this.state.today.water || 0) + ml);
+        this.save(true);
+        this.renderNutrition();
+        this.showToast(`💧 +${ml} мл води`);
+      }
+
+      setSleep(val) {
+        this.state.today.sleep = val;
+        this.save(true);
+      }
+
+      setWeight(val) {
+        this.state.today.weight = val;
+        this.save(true);
+      }
+
+      deleteIntake(idx) {
+        this.state.today.intake.splice(idx, 1);
+        this.save(true);
+        this.renderNutrition();
+      }
+
+      // Food Modal
+      openFoodModal(catId = 'А') {
+        this.modalCat = catId;
+        this.renderFoodModalCats();
+        this.renderFoodModalProducts();
+        document.getElementById('modalAmount').value = '';
+        this.updateFoodModalPreview();
+        document.getElementById('foodModal').classList.remove('hidden');
+      }
+
+      closeFoodModal() {
+        document.getElementById('foodModal').classList.add('hidden');
+      }
+
+      renderFoodModalCats() {
+        const el = document.getElementById('modalCatBtns');
+        el.innerHTML = this.state.categories.map(c => `
+          <button class="btn btn-sm ${c.id === this.modalCat ? 'btn-primary' : ''}" onclick="app.selectModalCat('${c.id}')">${c.id}</button>
+        `).join('');
+      }
+
+      selectModalCat(catId) {
+        this.modalCat = catId;
+        this.renderFoodModalCats();
+        this.renderFoodModalProducts();
+        this.updateFoodModalPreview();
+      }
+
+      renderFoodModalProducts() {
+        const prods = this.state.products.filter(p => p.cat === this.modalCat);
+        const sel = document.getElementById('modalProdSelect');
+        sel.innerHTML = prods.map(p => `<option value="${p.id}">${p.name} (норма ${p.norm} ${p.unit})</option>`).join('');
+      }
+
+      getSelectedModalProduct() {
+        const id = document.getElementById('modalProdSelect').value;
+        return this.state.products.find(p => p.id === id);
+      }
+
+      updateFoodModalPreview() {
+        const p = this.getSelectedModalProduct();
+        if (!p) return;
+        document.getElementById('modalUnitLabel').textContent = p.unit;
+        const amt = parseFloat(document.getElementById('modalAmount').value) || 0;
+        const ratio = p.norm > 0 ? amt / p.norm : 0;
+        document.getElementById('modalKcalPreview').textContent = `${Math.round(p.kcal * ratio)} ккал`;
+        document.getElementById('modalPctPreview').textContent = `${Math.round(ratio * 100)}% категорії`;
+
+        const quick = p.unit === 'шт' ? [1, 2, 3, 4] : [50, 100, 150, Math.round(p.norm)];
+        document.getElementById('modalQuickAmounts').innerHTML = quick.map(q =>
+          `<button class="btn btn-sm" onclick="document.getElementById('modalAmount').value=${q};app.updateFoodModalPreview()">${q} ${p.unit}</button>`
+        ).join('');
+      }
+
+      saveFoodEntry() {
+        const p = this.getSelectedModalProduct();
+        const amt = parseFloat(document.getElementById('modalAmount').value);
+        if (!p || !amt || amt <= 0) { this.showToast('Введи кількість'); return; }
+        const ratio = amt / p.norm;
+        this.state.today.intake.unshift({
+          cat: p.cat,
+          name: p.name,
+          amount: amt,
+          unit: p.unit,
+          kcal: p.kcal * ratio,
+          p: (p.p || 0) * ratio,
+          f: (p.f || 0) * ratio,
+          c: (p.c || 0) * ratio,
+          pct: ratio * 100,
+          time: new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
+        });
+        this.save(true);
+        this.closeFoodModal();
+        this.renderNutrition();
+        this.showToast(`Додано: ${p.name} (${amt} ${p.unit})`);
+      }
+
+      // Workouts
+      renderWorkout() {
+        const todayDay = new Date().getDay();
+        const isTrainDay = this.state.schedule.includes(todayDay);
+        const badge = document.getElementById('todayWorkoutBadge');
+        badge.textContent = isTrainDay ? 'Сьогодні тренування!' : 'День відновлення';
+        badge.className = `badge ${isTrainDay ? 'badge-green' : ''}`;
+
+        const order = [1, 2, 3, 4, 5, 6, 0];
+        document.getElementById('scheduleChips').innerHTML = order.map(d => {
+          const active = this.state.schedule.includes(d);
+          return `<button class="day-chip ${active ? 'active' : ''}" onclick="app.toggleScheduleDay(${d})">${DAYS_UA[d]}</button>`;
+        }).join('');
+
+        const sel = document.getElementById('woExerciseSelect');
+        const curVal = sel.value;
+        sel.innerHTML = this.state.exercises.map(ex => `<option value="${ex.id}">${ex.name}</option>`).join('');
+        if (curVal) sel.value = curVal;
+        this.onExerciseSelect();
+
+        const totalMin = WorkoutModel.getTotalMinutes(this.state);
+        document.getElementById('workoutTotalTimeBadge').textContent = totalMin >= 60
+          ? `${Math.floor(totalMin / 60)} год ${totalMin % 60} хв`
+          : `${totalMin} хв`;
+
+        const logEl = document.getElementById('workoutLogList');
+        if (!this.state.today.workouts.length) {
+          logEl.innerHTML = `<div class="muted" style="text-align:center;padding:12px 0;">Поки немає записів тренувань.</div>`;
+        } else {
+          logEl.innerHTML = this.state.today.workouts.map((w, idx) => `
+            <div class="list-item">
+              <div class="list-item-main">
+                <div class="list-item-title">${w.name}</div>
+                <div class="list-item-sub">${w.sets} × ${w.reps}${w.minutes ? ` · ${w.minutes} хв` : ''}${w.range ? ` (${w.range})` : ''} · ${w.time}</div>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="app.deleteWorkout(${idx})">✕</button>
+            </div>
+          `).join('');
+        }
+
+        document.getElementById('exerciseRefList').innerHTML = this.state.exercises.map(ex => `
+          <div class="list-item">
+            <div class="list-item-main">
+              <div class="list-item-title">${ex.name} <span class="badge">${ex.target}</span></div>
+              <div class="list-item-sub">${ex.tip || ''}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      toggleScheduleDay(dayIdx) {
+        const i = this.state.schedule.indexOf(dayIdx);
+        if (i >= 0) this.state.schedule.splice(i, 1);
+        else this.state.schedule.push(dayIdx);
+        this.save();
+        this.renderWorkout();
+      }
+
+      onExerciseSelect() {
+        const id = document.getElementById('woExerciseSelect').value;
+        const ex = this.state.exercises.find(e => e.id === id);
+        if (!ex) return;
+        document.getElementById('woTarget').value = ex.target;
+        document.getElementById('woExerciseTip').textContent = ex.tip ? `💡 ${ex.tip}` : '';
+      }
+
+      setDurationMode(mode) {
+        this.durationMode = mode;
+        document.getElementById('durModeMin').classList.toggle('active', mode === 'min');
+        document.getElementById('durModeRange').classList.toggle('active', mode === 'range');
+        document.getElementById('durMinBox').classList.toggle('hidden', mode !== 'min');
+        document.getElementById('durRangeBox').classList.toggle('hidden', mode !== 'range');
+      }
+
+      addWorkoutLog() {
+        const id = document.getElementById('woExerciseSelect').value;
+        const ex = this.state.exercises.find(e => e.id === id);
+        if (!ex) return;
+        const sets = parseInt(document.getElementById('woSets').value) || 1;
+        const reps = parseInt(document.getElementById('woReps').value) || 1;
+        let minutes = 0, range = '';
+        if (this.durationMode === 'min') {
+          const h = parseInt(document.getElementById('woDurH').value) || 0;
+          const m = parseInt(document.getElementById('woDurM').value) || 0;
+          minutes = h * 60 + m;
+        } else {
+          const s = document.getElementById('woTimeStart').value;
+          const e = document.getElementById('woTimeEnd').value;
+          minutes = WorkoutModel.calcRangeMinutes(s, e);
+          range = `${s}–${e}`;
+        }
+        this.state.today.workouts.unshift({
+          name: ex.name, sets, reps, minutes, range,
+          time: new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
+        });
+        this.save(true);
+        this.renderWorkout();
+        this.showToast(`💪 Записано: ${ex.name}`);
+      }
+
+      deleteWorkout(idx) {
+        this.state.today.workouts.splice(idx, 1);
+        this.save(true);
+        this.renderWorkout();
+      }
+
+      // Timer
+      updateTimerDisplay() {
+        const m = String(Math.floor(this.timerSeconds / 60)).padStart(2, '0');
+        const s = String(this.timerSeconds % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+      }
+      setTimer(sec) {
+        clearInterval(this.timerInterval); this.timerInterval = null;
+        this.timerSeconds = sec;
+        document.getElementById('timerToggleBtn').textContent = 'Старт';
+        this.updateTimerDisplay();
+      }
+      toggleTimer() {
+        if (this.timerInterval) {
+          clearInterval(this.timerInterval); this.timerInterval = null;
+          document.getElementById('timerToggleBtn').textContent = 'Старт';
+        } else {
+          document.getElementById('timerToggleBtn').textContent = 'Пауза';
+          this.timerInterval = setInterval(() => {
+            if (this.timerSeconds > 0) { this.timerSeconds--; this.updateTimerDisplay(); }
+            else {
+              clearInterval(this.timerInterval); this.timerInterval = null;
+              document.getElementById('timerToggleBtn').textContent = 'Старт';
+              this.showToast('⏱ Час відпочинку вийшов!');
+            }
+          }, 1000);
+        }
+      }
+      resetTimer() { this.setTimer(90); }
+
+      // Tools (Converter & Calculator)
+      renderTools() {
+        const sel = document.getElementById('convProduct');
+        if (!sel.options.length) {
+          sel.innerHTML = CONVERSION_ITEMS.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+        }
+        this.updateConverter('dry');
+      }
+
+      updateConverter(dir) {
+        const id = document.getElementById('convProduct').value;
+        const item = CONVERSION_ITEMS.find(i => i.id === id);
+        if (!item) return;
+        document.getElementById('convLabelA').textContent = item.labelA;
+        document.getElementById('convLabelB').textContent = item.labelB;
+        document.getElementById('convResultInfo').textContent = `ℹ️ ${item.note}`;
+        const dryEl = document.getElementById('convDry');
+        const cookEl = document.getElementById('convCooked');
+        if (dir === 'dry') {
+          const v = parseFloat(dryEl.value) || 0;
+          cookEl.value = Math.round(v * item.factor);
+        } else {
+          const v = parseFloat(cookEl.value) || 0;
+          dryEl.value = Math.round(v / item.factor);
+        }
+      }
+
+      calculateKBJU() {
+        const age = parseFloat(document.getElementById('calcAge').value) || 15;
+        const h = parseFloat(document.getElementById('calcHeight').value) || 175;
+        const w = parseFloat(document.getElementById('calcWeight').value) || 54;
+        const act = parseFloat(document.getElementById('calcActivity').value) || 1.55;
+        const goal = parseFloat(document.getElementById('calcGoal').value) || 0;
+
+        const bmr = 10 * w + 6.25 * h - 5 * age + 5;
+        const tdee = bmr * act;
+        const target = Math.round(tdee + goal);
+        const prot = Math.round(w * 2.1);
+        const fat = Math.round(w * 1.4);
+        const carb = Math.round((target - prot * 4 - fat * 9) / 4);
+
+        const out = document.getElementById('calcOutput');
+        out.classList.remove('hidden');
+        out.innerHTML = `
+          <div><b>Базовий обмін (BMR):</b> ${Math.round(bmr)} ккал</div>
+          <div><b>Підтримання (TDEE):</b> ${Math.round(tdee)} ккал</div>
+          <div style="margin-top:4px;"><b>Твоя ціль:</b> ${target} ккал · Б ${prot} г · Ж ${fat} г · В ${carb} г</div>
+          <button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="app.applyCalculatedGoals(${target},${prot},${fat},${carb})">Застосувати до моїх цілей</button>
+        `;
+      }
+
+      applyCalculatedGoals(kcal, p, f, c) {
+        this.state.goals = { ...this.state.goals, kcal, p, f, c };
+        this.save();
+        this.renderNutrition();
+        this.renderSettings();
+        this.showToast('Цілі оновлено!');
+      }
+
+      // Settings
+      renderSettings() {
+        const g = this.state.goals;
+        document.getElementById('setKcal').value = g.kcal;
+        document.getElementById('setWater').value = g.water;
+        document.getElementById('setProt').value = g.p;
+        document.getElementById('setFat').value = g.f;
+        document.getElementById('setCarb').value = g.c;
+        document.getElementById('setSleepGoal').value = g.sleep;
+
+        document.getElementById('newProdCat').innerHTML = this.state.categories.map(c => `<option value="${c.id}">Кат. ${c.id}</option>`).join('');
+
+        document.getElementById('gsSheetId').value = this.state.google.sheetId || '';
+        document.getElementById('gsTabName').value = this.state.google.tabName || 'Щоденник';
+        document.getElementById('gsApiKey').value = this.state.google.apiKey || '';
+        document.getElementById('gsToken').value = this.state.google.token || '';
+      }
+
+      saveGoals() {
+        this.state.goals = {
+          kcal: parseInt(document.getElementById('setKcal').value) || 2750,
+          water: parseInt(document.getElementById('setWater').value) || 2500,
+          p: parseInt(document.getElementById('setProt').value) || 120,
+          f: parseInt(document.getElementById('setFat').value) || 82,
+          c: parseInt(document.getElementById('setCarb').value) || 380,
+          sleep: parseFloat(document.getElementById('setSleepGoal').value) || 8.5
+        };
+        this.save();
+        this.renderNutrition();
+        this.showToast('Цілі збережено');
+      }
+
+      addCustomProduct() {
+        const cat = document.getElementById('newProdCat').value;
+        const name = document.getElementById('newProdName').value.trim();
+        const norm = parseFloat(document.getElementById('newProdNorm').value);
+        const unit = document.getElementById('newProdUnit').value;
+        const kcal = parseFloat(document.getElementById('newProdKcal').value) || 0;
+        const p = parseFloat(document.getElementById('newProdProt').value) || 0;
+        if (!name || !norm) { this.showToast('Вкажи назву і норму'); return; }
+        this.state.products.push({ id: 'c_' + Date.now(), cat, name, norm, unit, kcal, p, f: 0, c: 0 });
+        document.getElementById('newProdName').value = '';
+        this.save();
+        this.showToast(`Продукт «${name}» додано`);
+      }
+
+      addCustomExercise() {
+        const name = document.getElementById('newExName').value.trim();
+        const target = document.getElementById('newExTarget').value.trim() || '3×10';
+        const tip = document.getElementById('newExTip').value.trim();
+        if (!name) { this.showToast('Вкажи назву вправи'); return; }
+        this.state.exercises.push({ id: 'ex_' + Date.now(), name, target, tip });
+        document.getElementById('newExName').value = '';
+        document.getElementById('newExTip').value = '';
+        this.save();
+        this.renderWorkout();
+        this.showToast(`Вправу «${name}» додано`);
+      }
+
+      saveGoogleConfig() {
+        this.state.google = {
+          sheetId: document.getElementById('gsSheetId').value.trim(),
+          tabName: document.getElementById('gsTabName').value.trim() || 'Щоденник',
+          apiKey: document.getElementById('gsApiKey').value.trim(),
+          token: document.getElementById('gsToken').value.trim()
+        };
+        this.save();
+        this.showToast('Налаштування Google Sheets збережено');
+      }
+
+      async syncToGoogleSheets(manual = false) {
+        const statusEl = document.getElementById('gsStatus');
+        const badge = document.getElementById('syncBadge');
+        if (manual) statusEl.textContent = 'Синхронізація...';
+        const res = await GoogleSheetsService.sync(this.state);
+        statusEl.textContent = res.msg;
+        badge.classList.remove('hidden');
+        badge.className = `badge ${res.ok ? 'badge-green' : 'badge-red'}`;
+        badge.textContent = res.ok ? '✓ Sync' : '! Sync';
+        if (manual) this.showToast(res.msg);
+      }
+
+      exportJSON() {
+        const blob = new Blob([JSON.stringify(this.state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `tracker_backup_${this.todayStr()}.json`;
+        a.click();
+      }
+
+      importJSON(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed.goals && parsed.today) {
+              this.state = parsed;
+              this.save();
+              this.applyTheme();
+              this.renderAll();
+              this.showToast('Резервну копію відновлено!');
+            }
+          } catch (e) { this.showToast('Помилка читання JSON'); }
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    const app = new App();
+  </script>
+</body>
+</html>

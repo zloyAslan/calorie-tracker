@@ -710,14 +710,17 @@
       { id: 'a8', cat: 'А', name: 'Хлібці', norm: 250, unit: 'г', kcal: 790, p: 25, f: 6, c: 155 },
       { id: 'a9', cat: 'А', name: 'Цільнозернове борошно', norm: 250, unit: 'г', kcal: 790, p: 26, f: 5, c: 158 },
       { id: 'a10', cat: 'А', name: 'Цільнозерновий хліб', norm: 320, unit: 'г', kcal: 780, p: 25, f: 6, c: 150 },
-      // Б
-      { id: 'b1', cat: 'Б', name: 'Куряче / індиче філе', norm: 455, unit: 'г', kcal: 500, p: 105, f: 9, c: 0 },
-      { id: 'b2', cat: 'Б', name: 'Морепродукти', norm: 500, unit: 'г', kcal: 500, p: 100, f: 6, c: 5 },
-      { id: 'b3', cat: 'Б', name: 'Печінка', norm: 385, unit: 'г', kcal: 500, p: 69, f: 18, c: 12 },
-      { id: 'b4', cat: 'Б', name: 'Риба (від 5% жиру)', norm: 295, unit: 'г', kcal: 500, p: 53, f: 32, c: 0 },
-      { id: 'b5', cat: 'Б', name: 'Риба (до 5% жиру)', norm: 455, unit: 'г', kcal: 500, p: 91, f: 12, c: 0 },
-      { id: 'b6', cat: 'Б', name: 'Телятина', norm: 295, unit: 'г', kcal: 500, p: 59, f: 28, c: 0 },
+      // Б (Основні білки — нежирні / жирні)
+      { id: 'b1', cat: 'Б', name: 'Куряче філе (нежирне)', norm: 455, unit: 'г', kcal: 500, p: 105, f: 9, c: 0 },
+      { id: 'b1b', cat: 'Б', name: 'Індиче філе (нежирне)', norm: 440, unit: 'г', kcal: 500, p: 102, f: 10, c: 0 },
+      { id: 'b2', cat: 'Б', name: 'Морепродукти (креветки/кальмари)', norm: 500, unit: 'г', kcal: 500, p: 100, f: 6, c: 5 },
+      { id: 'b3', cat: 'Б', name: 'Печінка (куряча/яловича)', norm: 385, unit: 'г', kcal: 500, p: 69, f: 18, c: 12 },
+      { id: 'b4', cat: 'Б', name: 'Риба жирна (від 5%: лосось, скумбрія)', norm: 295, unit: 'г', kcal: 500, p: 53, f: 32, c: 0 },
+      { id: 'b5', cat: 'Б', name: 'Риба нежирна (до 5%: хек, минтай)', norm: 455, unit: 'г', kcal: 500, p: 91, f: 12, c: 0 },
+      { id: 'b6', cat: 'Б', name: 'Телятина / яловичина нежирна', norm: 295, unit: 'г', kcal: 500, p: 59, f: 28, c: 0 },
+      { id: 'b6b', cat: 'Б', name: 'Свинина нежирна (вирізка)', norm: 260, unit: 'г', kcal: 500, p: 52, f: 31, c: 0 },
       { id: 'b7', cat: 'Б', name: 'Яйця (цілі)', norm: 6, unit: 'шт', kcal: 470, p: 38, f: 32, c: 3 },
+      { id: 'b8', cat: 'Б', name: 'Яєчні білки', norm: 10, unit: 'шт', kcal: 170, p: 36, f: 0, c: 2 },
       // В
       { id: 'v1', cat: 'В', name: 'Гриби', norm: 600, unit: 'г', kcal: 120, p: 21, f: 2, c: 12 },
       { id: 'v2', cat: 'В', name: 'Овочева суміш', norm: 250, unit: 'г', kcal: 120, p: 6.3, f: 1, c: 22 },
@@ -729,12 +732,17 @@
       { id: 'g4', cat: 'Г', name: 'Кетчуп', norm: 145, unit: 'г', kcal: 145, p: 1.5, f: 0.3, c: 35 },
       { id: 'g5', cat: 'Г', name: 'Майонез', norm: 46, unit: 'г', kcal: 290, p: 0.5, f: 31, c: 1.5 },
       { id: 'g6', cat: 'Г', name: 'Оливки', norm: 250, unit: 'г', kcal: 290, p: 2.5, f: 27, c: 15 },
-      // Д
-      { id: 'd1', cat: 'Д', name: 'Кефір 1%', norm: 770, unit: 'г', kcal: 320, p: 23, f: 8, c: 31 },
-      { id: 'd2', cat: 'Д', name: 'Молоко 1%', norm: 795, unit: 'г', kcal: 320, p: 25, f: 8, c: 38 },
-      { id: 'd3', cat: 'Д', name: 'Йогурт несолодкий 1%', norm: 740, unit: 'г', kcal: 320, p: 24, f: 7.5, c: 35 },
-      { id: 'd4', cat: 'Д', name: 'Сир кисломолочний 0,2%', norm: 400, unit: 'г', kcal: 320, p: 72, f: 0.8, c: 8 },
-      { id: 'd5', cat: 'Д', name: 'Сири м’які/тверді/плавлені', norm: 90, unit: 'г', kcal: 315, p: 22, f: 24, c: 2 },
+      // Д (Молочні — нежирні / жирні)
+      { id: 'd1', cat: 'Д', name: 'Кефір 1% (нежирний)', norm: 770, unit: 'г', kcal: 320, p: 23, f: 8, c: 31 },
+      { id: 'd2', cat: 'Д', name: 'Молоко 1% (нежирне)', norm: 795, unit: 'г', kcal: 320, p: 25, f: 8, c: 38 },
+      { id: 'd2b', cat: 'Д', name: 'Молоко 2.5%', norm: 600, unit: 'г', kcal: 320, p: 18, f: 15, c: 28 },
+      { id: 'd3', cat: 'Д', name: 'Йогурт несолодкий 1% (нежирний)', norm: 740, unit: 'г', kcal: 320, p: 24, f: 7.5, c: 35 },
+      { id: 'd3b', cat: 'Д', name: 'Йогурт грецький 2%', norm: 480, unit: 'г', kcal: 320, p: 38, f: 10, c: 18 },
+      { id: 'd4', cat: 'Д', name: 'Сир кисломолочний 0.2% (нежирний)', norm: 400, unit: 'г', kcal: 320, p: 72, f: 0.8, c: 8 },
+      { id: 'd4b', cat: 'Д', name: 'Сир кисломолочний 5%', norm: 265, unit: 'г', kcal: 320, p: 42, f: 13, c: 5 },
+      { id: 'd4c', cat: 'Д', name: 'Сир кисломолочний 9% (жирний)', norm: 200, unit: 'г', kcal: 320, p: 32, f: 18, c: 4 },
+      { id: 'd5', cat: 'Д', name: 'Сир твердий / плавлений (жирний)', norm: 90, unit: 'г', kcal: 315, p: 22, f: 24, c: 2 },
+      { id: 'd5b', cat: 'Д', name: 'Моцарела / сулугуні', norm: 120, unit: 'г', kcal: 320, p: 24, f: 22, c: 2 },
       { id: 'd6', cat: 'Д', name: 'Сметана 15%', norm: 210, unit: 'г', kcal: 320, p: 6, f: 31, c: 7 },
       // Е
       { id: 'e1', cat: 'Е', name: 'Банани, виноград, хурма', norm: 325, unit: 'г', kcal: 310, p: 3.5, f: 1, c: 74 },
@@ -757,16 +765,32 @@
     ];
 
     const CONVERSION_ITEMS = [
-      { id: 'rice', name: 'Рис (білий / нешліфований)', factor: 3.0, labelA: 'Сухий (г)', labelB: 'Варений (г)', note: '100 г сухого ≈ 300 г вареного' },
+      { id: 'rice', name: 'Рис білий', factor: 3.0, labelA: 'Сухий (г)', labelB: 'Варений (г)', note: '100 г сухого ≈ 300 г вареного' },
+      { id: 'rice_brown', name: 'Рис бурий / нешліфований', factor: 2.8, labelA: 'Сухий (г)', labelB: 'Варений (г)', note: '100 г сухого ≈ 280 г вареного' },
       { id: 'buckwheat', name: 'Гречка', factor: 2.7, labelA: 'Суха (г)', labelB: 'Варена (г)', note: '100 г сухої ≈ 270 г вареної' },
       { id: 'oats', name: 'Вівсянка (на воді)', factor: 3.2, labelA: 'Суха (г)', labelB: 'Варена (г)', note: '100 г сухої ≈ 320 г вареної' },
-      { id: 'pasta', name: 'Макарони т.с.', factor: 2.3, labelA: 'Сухі (г)', labelB: 'Варені (г)', note: '100 г сухих ≈ 230 г варених' },
-      { id: 'beans', name: 'Бобові (квасоля / сочевиця)', factor: 2.6, labelA: 'Сухі (г)', labelB: 'Варені (г)', note: '100 г сухих ≈ 260 г варених' },
+      { id: 'millet', name: 'Пшоно', factor: 2.8, labelA: 'Сухе (г)', labelB: 'Варене (г)', note: '100 г сухого ≈ 280 г вареного' },
+      { id: 'barley', name: 'Перловка', factor: 3.2, labelA: 'Суха (г)', labelB: 'Варена (г)', note: '100 г сухої ≈ 320 г вареної' },
+      { id: 'bulgur', name: 'Булгур', factor: 2.6, labelA: 'Сухий (г)', labelB: 'Варений (г)', note: '100 г сухого ≈ 260 г вареного' },
+      { id: 'couscous', name: 'Кускус', factor: 2.5, labelA: 'Сухий (г)', labelB: 'Готовий (г)', note: '100 г сухого ≈ 250 г готового' },
+      { id: 'quinoa', name: 'Кіноа', factor: 2.7, labelA: 'Сухе (г)', labelB: 'Варене (г)', note: '100 г сухого ≈ 270 г вареного' },
+      { id: 'cornmeal', name: 'Кукурудзяна крупа', factor: 3.5, labelA: 'Суха (г)', labelB: 'Варена (г)', note: '100 г сухої ≈ 350 г вареної' },
+      { id: 'pasta', name: 'Макарони т.с. (аль денте)', factor: 2.2, labelA: 'Сухі (г)', labelB: 'Варені (г)', note: '100 г сухих ≈ 220 г варених' },
+      { id: 'beans', name: 'Квасоля (біла / червона)', factor: 2.5, labelA: 'Суха (г)', labelB: 'Варена (г)', note: '100 г сухої ≈ 250 г вареної' },
+      { id: 'lentils', name: 'Сочевиця', factor: 2.5, labelA: 'Суха (г)', labelB: 'Варена (г)', note: '100 г сухої ≈ 250 г вареної' },
+      { id: 'chickpea', name: 'Нут', factor: 2.3, labelA: 'Сухий (г)', labelB: 'Варений (г)', note: '100 г сухого ≈ 230 г вареного' },
       { id: 'potato_boil', name: 'Картопля варена', factor: 0.95, labelA: 'Сира (г)', labelB: 'Варена (г)', note: '100 г сирої ≈ 95 г вареної' },
       { id: 'potato_bake', name: 'Картопля печена', factor: 0.78, labelA: 'Сира (г)', labelB: 'Печена (г)', note: '100 г сирої ≈ 78 г печеної' },
-      { id: 'chicken', name: 'Куряче / індиче філе', factor: 0.75, labelA: 'Сире (г)', labelB: 'Готове (г)', note: '100 г сирого ≈ 75 г готового' },
+      { id: 'potato_fry', name: 'Картопля смажена', factor: 0.65, labelA: 'Сира (г)', labelB: 'Смажена (г)', note: '100 г сирої ≈ 65 г смаженої' },
+      { id: 'chicken', name: 'Куряче філе (варене)', factor: 0.75, labelA: 'Сире (г)', labelB: 'Варене (г)', note: '100 г сирого ≈ 75 г вареного' },
+      { id: 'chicken_fry', name: 'Куряче філе (гриль / смажене)', factor: 0.70, labelA: 'Сире (г)', labelB: 'Готове (г)', note: '100 г сирого ≈ 70 г готового' },
+      { id: 'turkey', name: 'Індиче філе', factor: 0.74, labelA: 'Сире (г)', labelB: 'Готове (г)', note: '100 г сирого ≈ 74 г готового' },
       { id: 'beef', name: 'Телятина / яловичина', factor: 0.72, labelA: 'Сире (г)', labelB: 'Готове (г)', note: '100 г сирого ≈ 72 г готового' },
-      { id: 'fish', name: 'Риба (запечена / варена)', factor: 0.80, labelA: 'Сира (г)', labelB: 'Готова (г)', note: '100 г сирої ≈ 80 г готової' }
+      { id: 'liver', name: 'Печінка', factor: 0.72, labelA: 'Сира (г)', labelB: 'Готова (г)', note: '100 г сирої ≈ 72 г готової' },
+      { id: 'fish_white', name: 'Риба біла (хек / минтай)', factor: 0.78, labelA: 'Сира (г)', labelB: 'Готова (г)', note: '100 г сирої ≈ 78 г готової' },
+      { id: 'fish_red', name: 'Риба червона (лосось / форель)', factor: 0.82, labelA: 'Сира (г)', labelB: 'Готова (г)', note: '100 г сирої ≈ 82 г готової' },
+      { id: 'shrimp', name: 'Креветки', factor: 0.75, labelA: 'Сирі (г)', labelB: 'Варені (г)', note: '100 г сирих ≈ 75 г варених' },
+      { id: 'mushrooms', name: 'Гриби (печериці)', factor: 0.55, labelA: 'Сирі (г)', labelB: 'Готові (г)', note: '100 г сирих ≈ 55 г готових' }
     ];
 
     const DAYS_UA = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
@@ -790,11 +814,17 @@
     class GoogleSheetsService {
       static buildRow(state) {
         const totals = NutritionModel.getTotals(state);
+        const goalPct = state.goals.kcal > 0 ? Math.round((totals.kcal / state.goals.kcal) * 100) : 0;
         const woMins = WorkoutModel.getTotalMinutes(state);
-        const woSummary = state.today.workouts.map(w => `${w.name} ${w.sets}x${w.reps}${w.minutes ? ` (${w.minutes}хв)` : ''}`).join('; ');
+        const totalReps = state.today.workouts.reduce((s, w) => s + (Number(w.sets) * Number(w.reps) || 0), 0);
+        const woSummary = state.today.workouts.map(w => `${w.name}: ${w.sets * w.reps} (${w.sets}x${w.reps}${w.minutes ? `, ${w.minutes}хв` : ''})`).join('; ');
+        const foodSummary = state.today.intake.map(i => `[${i.cat}] ${i.name} ${i.amount}${i.unit} (${Math.round(i.kcal)}кк)`).join('; ');
+        const catPcts = state.categories.map(c => `${c.id}:${Math.round(NutritionModel.getCatProgress(state, c.id).pct)}%`).join(' ');
         return [
           state.today.date,
+          new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }),
           Math.round(totals.kcal),
+          `${goalPct}%`,
           Math.round(totals.p * 10) / 10,
           Math.round(totals.f * 10) / 10,
           Math.round(totals.c * 10) / 10,
@@ -802,8 +832,10 @@
           state.today.sleep || '',
           state.today.weight || '',
           woMins,
+          totalReps,
           woSummary,
-          new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
+          foodSummary,
+          catPcts
         ];
       }
 
@@ -829,7 +861,7 @@
 
           if (topDate === state.today.date) {
             // Update existing top row
-            const putRes = await fetch(`${baseUrl}/values/${tab}!A2:K2?valueInputOption=USER_ENTERED`, {
+            const putRes = await fetch(`${baseUrl}/values/${tab}!A2:O2?valueInputOption=USER_ENTERED`, {
               method: 'PUT', headers, body: JSON.stringify({ values: [rowValues] })
             });
             if (!putRes.ok) throw new Error(`PUT HTTP ${putRes.status}`);
@@ -852,7 +884,7 @@
                 }]
               })
             });
-            const putRes = await fetch(`${baseUrl}/values/${tab}!A2:K2?valueInputOption=USER_ENTERED`, {
+            const putRes = await fetch(`${baseUrl}/values/${tab}!A2:O2?valueInputOption=USER_ENTERED`, {
               method: 'PUT', headers, body: JSON.stringify({ values: [rowValues] })
             });
             if (!putRes.ok) throw new Error(`PUT HTTP ${putRes.status}`);
@@ -1022,6 +1054,11 @@
         document.getElementById('nutritionHistView').classList.toggle('hidden', view !== 'hist');
       }
 
+      toggleExpandCat(catId) {
+        this.expandedCat = this.expandedCat === catId ? null : catId;
+        this.renderNutrition();
+      }
+
       renderAll() {
         const d = new Date();
         document.getElementById('headerDate').textContent = d.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -1059,24 +1096,41 @@
         document.getElementById('weightInput').value = this.state.today.weight;
         document.getElementById('histCount').textContent = this.state.today.intake.length;
 
-        // Categories list
+        // Categories list with expandable "Скільки ще можна?" equivalent calculator
         const catsHtml = this.state.categories.map(cat => {
           const prog = NutritionModel.getCatProgress(this.state, cat.id);
-          const leftPct = Math.max(0, 100 - Math.round(prog.pct));
+          const leftPct = Math.max(0, 100 - prog.pct);
+          const leftPctRound = Math.round(leftPct);
           const fillW = Math.min(100, Math.round(prog.pct));
-          return `
-            <div class="cat-row">
-              <div class="cat-pill" style="background:${cat.color}">${cat.id}</div>
-              <div style="flex:1;min-width:0;">
-                <div class="row-between">
-                  <span style="font-weight:700;font-size:14px;">${cat.name}</span>
-                  <span class="badge ${leftPct === 0 ? 'badge-green' : ''}">${Math.round(prog.pct)}% · ~${Math.round(prog.kcal)}/${cat.targetKcal}</span>
-                </div>
-                <div class="progress" style="margin-top:5px;">
-                  <div class="progress-fill ${prog.pct >= 100 ? 'done' : ''}" style="width:${fillW}%;background:${cat.color}"></div>
-                </div>
+          const prods = this.state.products.filter(p => p.cat === cat.id);
+          const isOpen = this.expandedCat === cat.id;
+          const remListHtml = isOpen ? `
+            <div style="margin-top:8px;padding:8px 10px;background:var(--surface-2);border-radius:10px;font-size:12px;">
+              <div style="font-weight:700;margin-bottom:4px;color:var(--text-muted);">Можна ще (~${leftPctRound}%):</div>
+              <div style="display:grid;grid-template-columns:1fr auto;gap:3px 10px;">
+                ${prods.map(p => {
+                  const leftAmt = p.unit === 'шт' ? (p.norm * leftPct / 100).toFixed(1) : Math.round(p.norm * leftPct / 100);
+                  return `<span>${p.name}</span><span style="font-weight:800;">${leftAmt} ${p.unit}</span>`;
+                }).join('')}
               </div>
-              <button class="btn btn-sm" onclick="app.openFoodModal('${cat.id}')">＋</button>
+            </div>
+          ` : '';
+          return `
+            <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="cat-pill" style="background:${cat.color}">${cat.id}</div>
+                <div style="flex:1;min-width:0;cursor:pointer;" onclick="app.toggleExpandCat('${cat.id}')">
+                  <div class="row-between">
+                    <span style="font-weight:700;font-size:14px;">${cat.name}</span>
+                    <span class="badge ${leftPctRound === 0 ? 'badge-green' : ''}">ще ${leftPctRound}% · ~${Math.round(prog.kcal)}/${cat.targetKcal}</span>
+                  </div>
+                  <div class="progress" style="margin-top:5px;">
+                    <div class="progress-fill ${prog.pct >= 100 ? 'done' : ''}" style="width:${fillW}%;background:${cat.color}"></div>
+                  </div>
+                </div>
+                <button class="btn btn-sm" onclick="app.openFoodModal('${cat.id}')">＋</button>
+              </div>
+              ${remListHtml}
             </div>
           `;
         }).join('');

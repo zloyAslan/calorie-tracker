@@ -46,15 +46,18 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(10px);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      transition: transform 0.22s ease;
     }
+    header.hide { transform: translateY(-100%); }
     .back-btn, .icon-btn {
       background: var(--surface);
       color: var(--text);
@@ -148,13 +151,16 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      background: rgba(15, 23, 42, 0.85);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 8px;
-      padding: 3px 8px;
+      padding: 3px 9px;
       font-size: 12px;
       font-weight: 700;
+      letter-spacing: 0.2px;
     }
     .star-btn {
       position: absolute;
@@ -563,11 +569,17 @@
 
     const recipesApp = new RecipesApp();
 
-    // Telegram-style кнопка «↑ Наверх» при гортанні вгору після прокрутки вниз
+    // Авто-ховання хедера + Telegram-style кнопка «↑ Наверх»
     let _lastScrollY = 0;
     const _topBtn = document.getElementById('scrollTopBtn');
+    const _header = document.querySelector('header');
     window.addEventListener('scroll', () => {
       const y = window.scrollY;
+      if (y > 80 && y > _lastScrollY) {
+        _header.classList.add('hide');
+      } else {
+        _header.classList.remove('hide');
+      }
       if (y > 320 && y < _lastScrollY) _topBtn.classList.add('show');
       else if (y < 200) _topBtn.classList.remove('show');
       _lastScrollY = y;

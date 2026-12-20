@@ -755,6 +755,7 @@
       { id: 'd2b', cat: 'Д', name: 'Молоко 2.5%', norm: 600, unit: 'г', kcal: 320, p: 18, f: 15, c: 28 },
       { id: 'd3', cat: 'Д', name: 'Йогурт несолодкий 1% (нежирний)', norm: 740, unit: 'г', kcal: 320, p: 24, f: 7.5, c: 35 },
       { id: 'd3b', cat: 'Д', name: 'Йогурт грецький 2%', norm: 480, unit: 'г', kcal: 320, p: 38, f: 10, c: 18 },
+      { id: 'd3c', cat: 'Д', name: 'Йогурт грецький 8%', norm: 280, unit: 'г', kcal: 320, p: 13, f: 22, c: 11 },
       { id: 'd4', cat: 'Д', name: 'Сир кисломолочний 0.2% (нежирний)', norm: 400, unit: 'г', kcal: 320, p: 72, f: 0.8, c: 8 },
       { id: 'd4b', cat: 'Д', name: 'Сир кисломолочний 5%', norm: 265, unit: 'г', kcal: 320, p: 42, f: 13, c: 5 },
       { id: 'd4c', cat: 'Д', name: 'Сир кисломолочний 9% (жирний)', norm: 200, unit: 'г', kcal: 320, p: 32, f: 18, c: 4 },
@@ -1473,12 +1474,23 @@
         `;
       }
 
+      scaleCategoryTargets(targetKcal) {
+        const baseSum = DEFAULT_CATEGORIES.reduce((s, c) => s + c.targetKcal, 0) || 1;
+        const factor = (targetKcal || 2750) / baseSum;
+        this.state.categories = this.state.categories.map(cat => {
+          const base = DEFAULT_CATEGORIES.find(d => d.id === cat.id);
+          if (!base) return cat;
+          return { ...cat, targetKcal: Math.max(20, Math.round((base.targetKcal * factor) / 10) * 10) };
+        });
+      }
+
       applyCalculatedGoals(kcal, p, f, c) {
         this.state.goals = { ...this.state.goals, kcal, p, f, c };
+        this.scaleCategoryTargets(kcal);
         this.save();
         this.renderNutrition();
         this.renderSettings();
-        this.showToast('Цілі оновлено!');
+        this.showToast('Цілі та ліміти категорій оновлено!');
       }
 
       // Settings
@@ -1497,17 +1509,19 @@
       }
 
       saveGoals() {
+        const kcal = parseInt(document.getElementById('setKcal').value) || 2750;
         this.state.goals = {
-          kcal: parseInt(document.getElementById('setKcal').value) || 2750,
+          kcal,
           water: parseInt(document.getElementById('setWater').value) || 2500,
           p: parseInt(document.getElementById('setProt').value) || 120,
           f: parseInt(document.getElementById('setFat').value) || 82,
           c: parseInt(document.getElementById('setCarb').value) || 380,
           sleep: parseFloat(document.getElementById('setSleepGoal').value) || 8.5
         };
+        this.scaleCategoryTargets(kcal);
         this.save();
         this.renderNutrition();
-        this.showToast('Цілі збережено');
+        this.showToast('Цілі та ліміти категорій збережено');
       }
 
       addCustomProduct() {

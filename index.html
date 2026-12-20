@@ -590,9 +590,26 @@
           <div class="field"><label>Норма</label><input type="number" id="newProdNorm" placeholder="240"></div>
           <div class="field"><label>Од.</label><select id="newProdUnit"><option value="г">г</option><option value="шт">шт</option><option value="мл">мл</option></select></div>
           <div class="field"><label>Ккал</label><input type="number" id="newProdKcal" placeholder="790"></div>
-          <div class="field"><label>Білок</label><input type="number" step="0.1" id="newProdProt" placeholder="24"></div>
+          <div class="field"><label>Білок (г)</label><input type="number" step="0.1" id="newProdProt" placeholder="24"></div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="field"><label>Жири (г)</label><input type="number" step="0.1" id="newProdFat" placeholder="0"></div>
+          <div class="field"><label>Вуглеводи (г)</label><input type="number" step="0.1" id="newProdCarb" placeholder="0"></div>
         </div>
         <button class="btn btn-block" style="margin-top:8px;" onclick="app.addCustomProduct()">Додати продукт</button>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title"><span>⚖️ Додати свій продукт у конвертер</span></div>
+        <div class="grid-2">
+          <div class="field"><label>Назва</label><input type="text" id="newConvName" placeholder="Гарбуз варений"></div>
+          <div class="field"><label>Коефіцієнт (×)</label><input type="number" step="0.01" id="newConvFactor" placeholder="0.88"></div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="field"><label>Було (назва)</label><input type="text" id="newConvLabelA" placeholder="Сирий (г)" value="Сирий (г)"></div>
+          <div class="field"><label>Стало (назва)</label><input type="text" id="newConvLabelB" placeholder="Варений (г)" value="Варений (г)"></div>
+        </div>
+        <button class="btn btn-block" style="margin-top:8px;" onclick="app.addCustomConversion()">Додати в конвертер</button>
       </div>
 
       <div class="card" style="margin-top:12px;">
@@ -1382,10 +1399,17 @@
       resetTimer() { this.setTimer(90); }
 
       // Tools (Converter & Calculator)
-      renderTools() {
+      getAllConversions() {
+        return [...CONVERSION_ITEMS, ...(this.state.customConversions || [])];
+      }
+
+      renderTools(force = false) {
         const sel = document.getElementById('convProduct');
-        if (!sel.options.length) {
-          sel.innerHTML = CONVERSION_ITEMS.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+        if (force || !sel.options.length) {
+          const all = this.getAllConversions();
+          const cur = sel.value;
+          sel.innerHTML = all.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+          if (cur && all.some(i => i.id === cur)) sel.value = cur;
         }
         this.updateConverter('dry');
         this.setFatGuide(this.fatGuideTab || 'meat');
@@ -1409,7 +1433,7 @@
 
       updateConverter(dir) {
         const id = document.getElementById('convProduct').value;
-        const item = CONVERSION_ITEMS.find(i => i.id === id);
+        const item = this.getAllConversions().find(i => i.id === id);
         if (!item) return;
         document.getElementById('convLabelA').textContent = item.labelA;
         document.getElementById('convLabelB').textContent = item.labelB;
@@ -1493,11 +1517,34 @@
         const unit = document.getElementById('newProdUnit').value;
         const kcal = parseFloat(document.getElementById('newProdKcal').value) || 0;
         const p = parseFloat(document.getElementById('newProdProt').value) || 0;
+        const f = parseFloat(document.getElementById('newProdFat').value) || 0;
+        const c = parseFloat(document.getElementById('newProdCarb').value) || 0;
         if (!name || !norm) { this.showToast('Вкажи назву і норму'); return; }
-        this.state.products.push({ id: 'c_' + Date.now(), cat, name, norm, unit, kcal, p, f: 0, c: 0 });
-        document.getElementById('newProdName').value = '';
+        this.state.products.push({ id: 'c_' + Date.now(), cat, name, norm, unit, kcal, p, f, c });
+        ['newProdName', 'newProdNorm', 'newProdKcal', 'newProdProt', 'newProdFat', 'newProdCarb'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
         this.save();
+        this.renderNutrition();
         this.showToast(`Продукт «${name}» додано`);
+      }
+
+      addCustomConversion() {
+        const name = document.getElementById('newConvName').value.trim();
+        const factor = parseFloat(document.getElementById('newConvFactor').value);
+        const labelA = document.getElementById('newConvLabelA').value.trim() || 'Сире (г)';
+        const labelB = document.getElementById('newConvLabelB').value.trim() || 'Готове (г)';
+        if (!name || !factor || factor <= 0) { this.showToast('Вкажи назву та коефіцієнт > 0'); return; }
+        this.state.customConversions = this.state.customConversions || [];
+        this.state.customConversions.push({
+          id: 'cc_' + Date.now(), name, factor, labelA, labelB,
+          note: `100 г ≈ ${Math.round(100 * factor)} г (коеф. ×${factor})`
+        });
+        document.getElementById('newConvName').value = '';
+        document.getElementById('newConvFactor').value = '';
+        this.save();
+        this.renderTools(true);
+        this.showToast(`Додано в конвертер: ${name}`);
       }
 
       addCustomExercise() {

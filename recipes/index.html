@@ -20,6 +20,16 @@
       --ok: #22c55e;
       --radius: 14px;
     }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface2: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
@@ -288,7 +298,16 @@
   <script>
     const RECIPES_KEY = 'bt_recipes_private_v1';
     const FAVS_KEY = 'bt_recipes_favs_v1';
-    const MAIN_STORAGE_KEY = 'calorie_tracker_v1';
+    const MAIN_STORAGE_KEY = 'kbju_strength_tracker_v2';
+    const DRIVE_API_URL = 'https://script.google.com/macros/s/AKfycbw7YrHtli9kv7cRQo-C2mkT8FBXBShXmLwBY-Monh1mRxYH0AVu7cUtx6fULMit5qRQ/exec';
+
+    // Синхронізація теми з основним трекером
+    try {
+      const mainState = JSON.parse(localStorage.getItem(MAIN_STORAGE_KEY) || '{}');
+      if (mainState.theme === 'light' || mainState.theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', mainState.theme);
+      }
+    } catch {}
 
     const CAT_LABELS = {
       breakfast: 'Сніданок',
@@ -318,6 +337,24 @@
         this.query = '';
         this.bindEvents();
         this.render();
+        this.syncFromDrive();
+      }
+
+      async syncFromDrive() {
+        if (!DRIVE_API_URL) return;
+        try {
+          const res = await fetch(DRIVE_API_URL);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            this.recipes = data;
+            this.saveRecipes();
+            this.render();
+            this.toast(`Оновлено з Drive: ${data.length} рецептів`);
+          }
+        } catch (e) {
+          // Offline або немає доступу — залишаємо локальний кеш
+        }
       }
 
       loadJSON(key, fallback) {

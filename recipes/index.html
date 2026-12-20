@@ -526,7 +526,7 @@
           ? `<h4 style="margin:10px 0 6px;font-size:14px;">Інгредієнти</h4><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--muted);">${r.ingredients.map(i => `<li>${i}</li>`).join('')}</ul>`
           : '';
         const stepsHtml = (r.steps && r.steps.length)
-          ? `<h4 style="margin:12px 0 6px;font-size:14px;">Приготування</h4><ol style="margin:0;padding-left:18px;font-size:13px;color:var(--muted);">${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>`
+          ? `<h4 style="margin:12px 0 6px;font-size:14px;">Приготування</h4><ul style="margin:0;padding-left:0;list-style:none;font-size:13px;color:var(--muted);line-height:1.55;">${r.steps.map(s => `<li style="margin-bottom:4px;">${s}</li>`).join('')}</ul>`
           : '';
         document.getElementById('mBody').innerHTML = `
           ${imgHtml}

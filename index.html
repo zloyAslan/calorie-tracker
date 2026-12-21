@@ -877,7 +877,7 @@
           Math.round(totals.f * 10) / 10,
           Math.round(totals.c * 10) / 10,
           state.today.water,
-          state.today.sleep || '',
+          state.today.sleep ? String(state.today.sleep).replace('.', ',') : '',
           state.today.weight || '',
           woMins,
           totalReps,

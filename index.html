@@ -637,6 +637,12 @@
       </div>
 
       <div class="card" style="margin-top:12px;">
+        <div class="card-title"><span>📤 Поділитись звітом</span></div>
+        <p class="muted" style="margin:0 0 10px;">Згенеруй красиве односторінкове посилання з твоєю сьогоднішньою статистикою — без серверів, акаунтів і реєстрації.</p>
+        <button class="btn btn-primary btn-block" onclick="app.openShareModal()">📤 Поділитись за сьогодні</button>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
         <div class="card-title"><span>💾 Резервна копія</span></div>
         <div class="row">
           <button class="btn" style="flex:1;" onclick="app.exportJSON()">Експорт JSON</button>
@@ -698,6 +704,46 @@
       </div>
       <div class="row wrap" id="modalQuickAmounts"></div>
       <button class="btn btn-primary btn-block" onclick="app.saveFoodEntry()">Записати</button>
+    </div>
+  </div>
+
+  <!-- Share Report Modal -->
+  <div id="shareModal" class="modal-backdrop hidden" onclick="if(event.target===this) app.closeShareModal()">
+    <div class="modal" style="max-height:90vh;overflow-y:auto;">
+      <div class="modal-head">
+        <h2>📤 Поділитись звітом</h2>
+        <button class="btn btn-icon" onclick="app.closeShareModal()">✕</button>
+      </div>
+      <div class="field">
+        <label>Від кого (нік, необов'язково)</label>
+        <input type="text" id="shareNick" maxlength="24" placeholder="Наприклад: Аслан" oninput="app.updateShareLinkPreview()">
+        <div id="shareNickChips" class="row wrap" style="margin-top:6px;gap:6px;"></div>
+      </div>
+      <div class="field">
+        <label>Що додати у звіт</label>
+        <div class="row wrap" style="gap:6px;">
+          <label class="btn btn-sm" style="cursor:pointer;"><input type="checkbox" id="shareOptTime" checked onchange="app.updateShareLinkPreview()"> Час</label>
+          <label class="btn btn-sm" style="cursor:pointer;"><input type="checkbox" id="shareOptMacros" checked onchange="app.updateShareLinkPreview()"> БЖВ</label>
+          <label class="btn btn-sm" style="cursor:pointer;"><input type="checkbox" id="shareOptExtras" checked onchange="app.updateShareLinkPreview()"> Вода/Сон/Вага</label>
+          <label class="btn btn-sm" style="cursor:pointer;"><input type="checkbox" id="shareOptWorkout" checked onchange="app.updateShareLinkPreview()"> Тренування</label>
+        </div>
+      </div>
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label style="margin:0;">Категорії</label>
+          <button class="btn btn-sm" type="button" onclick="app.toggleAllShareCats()">Всі / Жодної</button>
+        </div>
+        <div id="shareCatChecks" class="row wrap" style="margin-top:6px;gap:6px;"></div>
+      </div>
+      <div class="field">
+        <label>Посилання на звіт (тільки сьогодні)</label>
+        <input type="text" id="shareLinkInput" readonly style="font-size:12px;color:var(--text-muted);">
+      </div>
+      <div class="row wrap" style="gap:8px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="app.copyShareLink()">📋 Копіювати</button>
+        <button class="btn btn-success" id="shareNativeBtn" onclick="app.nativeShareLink()">↗ Надіслати</button>
+        <button class="btn" onclick="app.previewShareLink()">👁 Прев'ю</button>
+      </div>
     </div>
   </div>
 
@@ -1597,6 +1643,176 @@
         badge.className = `badge ${res.ok ? 'badge-green' : 'badge-red'}`;
         badge.textContent = res.ok ? '✓ Sync' : '! Sync';
         if (manual) this.showToast(res.msg);
+      }
+
+      // =====================================================================
+      // SHARE REPORT (URL hash snapshot, zero backend)
+      // =====================================================================
+      getSharePrefs() {
+        if (!this.state.sharePrefs) {
+          this.state.sharePrefs = { nicks: [], time: true, macros: true, extras: true, workout: true };
+        }
+        return this.state.sharePrefs;
+      }
+
+      openShareModal() {
+        const prefs = this.getSharePrefs();
+        document.getElementById('shareNick').value = prefs.nicks[0] || '';
+        document.getElementById('shareOptTime').checked = prefs.time !== false;
+        document.getElementById('shareOptMacros').checked = prefs.macros !== false;
+        document.getElementById('shareOptExtras').checked = prefs.extras !== false;
+        document.getElementById('shareOptWorkout').checked = prefs.workout !== false;
+        this.renderShareNickChips();
+        const catWrap = document.getElementById('shareCatChecks');
+        catWrap.innerHTML = this.state.categories.map(cat =>
+          `<label class="btn btn-sm" style="cursor:pointer;gap:4px;">
+            <input type="checkbox" class="share-cat-cb" value="${cat.id}" checked onchange="app.updateShareLinkPreview()">
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${cat.color};"></span>
+            ${cat.id}
+          </label>`
+        ).join('');
+        const nativeBtn = document.getElementById('shareNativeBtn');
+        if (nativeBtn) nativeBtn.classList.toggle('hidden', !navigator.share);
+        this.updateShareLinkPreview();
+        document.getElementById('shareModal').classList.remove('hidden');
+      }
+
+      closeShareModal() {
+        document.getElementById('shareModal').classList.add('hidden');
+      }
+
+      renderShareNickChips() {
+        const prefs = this.getSharePrefs();
+        const wrap = document.getElementById('shareNickChips');
+        if (!prefs.nicks.length) { wrap.innerHTML = ''; return; }
+        wrap.innerHTML = prefs.nicks.slice(0, 2).map(n => {
+          const safe = n.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          return `<button type="button" class="btn btn-sm" onclick="document.getElementById('shareNick').value=this.dataset.nick;app.updateShareLinkPreview();" data-nick="${safe}">👤 ${safe}</button>`;
+        }).join('');
+      }
+
+      toggleAllShareCats() {
+        const cbs = [...document.querySelectorAll('.share-cat-cb')];
+        const allChecked = cbs.every(cb => cb.checked);
+        cbs.forEach(cb => cb.checked = !allChecked);
+        this.updateShareLinkPreview();
+      }
+
+      saveSharePrefs(nick) {
+        const prefs = this.getSharePrefs();
+        if (nick) {
+          prefs.nicks = [nick, ...prefs.nicks.filter(n => n !== nick)].slice(0, 2);
+        }
+        prefs.time = document.getElementById('shareOptTime').checked;
+        prefs.macros = document.getElementById('shareOptMacros').checked;
+        prefs.extras = document.getElementById('shareOptExtras').checked;
+        prefs.workout = document.getElementById('shareOptWorkout').checked;
+        this.save();
+        this.renderShareNickChips();
+      }
+
+      buildSharePayload() {
+        const totals = NutritionModel.getTotals(this.state);
+        const goals = this.state.goals;
+        const nick = document.getElementById('shareNick').value.trim();
+        const showTime = document.getElementById('shareOptTime').checked;
+        const showMacros = document.getElementById('shareOptMacros').checked;
+        const showExtras = document.getElementById('shareOptExtras').checked;
+        const showWorkout = document.getElementById('shareOptWorkout').checked;
+        const selectedCats = [...document.querySelectorAll('.share-cat-cb:checked')].map(cb => cb.value);
+
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+
+        const payload = {
+          v: 1,
+          d: this.todayStr(),
+          k: Math.round(totals.kcal),
+          kt: Math.round(goals.kcal)
+        };
+        if (nick) payload.n = nick;
+        if (showTime) payload.t = `${hh}:${mm}`;
+        if (showMacros) {
+          payload.m = [
+            Math.round(totals.p), Math.round(goals.p),
+            Math.round(totals.f), Math.round(goals.f),
+            Math.round(totals.c), Math.round(goals.c)
+          ];
+        }
+        if (showExtras) {
+          payload.e = [
+            Math.round(this.state.today.water || 0), Math.round(goals.water || 2500),
+            Number(this.state.today.sleep || 0), Number(goals.sleep || 8.5),
+            this.state.today.weight ? Number(this.state.today.weight) : null
+          ];
+        }
+        if (showWorkout) {
+          payload.w = WorkoutModel.getTotalMinutes(this.state);
+        }
+        if (selectedCats.length) {
+          payload.c = this.state.categories
+            .filter(cat => selectedCats.includes(cat.id))
+            .map(cat => {
+              const prog = NutritionModel.getCatProgress(this.state, cat.id);
+              return [cat.id, cat.name, cat.color, Math.round(prog.pct), Math.round(prog.kcal), Math.round(cat.targetKcal)];
+            });
+        }
+        return payload;
+      }
+
+      encodeSharePayload(obj) {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      getShareUrl() {
+        const encoded = this.encodeSharePayload(this.buildSharePayload());
+        const base = window.location.href.split('#')[0].split('?')[0].replace(/index\.html$/i, '');
+        const cleanBase = base.endsWith('/') ? base : base + '/';
+        return `${cleanBase}report.html#${encoded}`;
+      }
+
+      updateShareLinkPreview() {
+        const input = document.getElementById('shareLinkInput');
+        if (input) input.value = this.getShareUrl();
+      }
+
+      async copyShareLink() {
+        const nick = document.getElementById('shareNick').value.trim();
+        this.saveSharePrefs(nick);
+        const url = this.getShareUrl();
+        document.getElementById('shareLinkInput').value = url;
+        try {
+          await navigator.clipboard.writeText(url);
+          this.showToast('Посилання скопійовано!');
+        } catch (e) {
+          const input = document.getElementById('shareLinkInput');
+          input.select();
+          document.execCommand('copy');
+          this.showToast('Посилання скопійовано!');
+        }
+      }
+
+      async nativeShareLink() {
+        const nick = document.getElementById('shareNick').value.trim();
+        this.saveSharePrefs(nick);
+        const url = this.getShareUrl();
+        try {
+          await navigator.share({
+            title: `Звіт дня${nick ? ' — ' + nick : ''}`,
+            text: `Мій прогрес у Трекері Калірій за ${this.todayStr()}`,
+            url
+          });
+        } catch (e) {}
+      }
+
+      previewShareLink() {
+        const nick = document.getElementById('shareNick').value.trim();
+        this.saveSharePrefs(nick);
+        window.open(this.getShareUrl(), '_blank');
       }
 
       exportJSON() {
